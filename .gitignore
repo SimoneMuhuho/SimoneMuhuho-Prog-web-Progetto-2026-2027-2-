@@ -1,5 +1,4 @@
-### AL ###
-#Template for AL projects for Dynamics 365 Business Central
+### AL (Dynamics 365 Business Central) ###
 #launch.json folder
 .vscode/
 #Cache folder
@@ -21,3 +20,22 @@ rad.json
 *.flf
 #Test results file
 TestResults.xml
+
+### DJANGO & PYTHON ###
+# Ambienti virtuali (ogni membro del gruppo ne crea uno proprio)
+venv/
+venv_*/
+env/
+ENV/
+
+# File temporanei di Python e cache compilata
+_pycache_/
+*.py[cod]
+*$py.class
+
+# Configurazioni personali di altri IDE (es. PyCharm / IntelliJ)
+.idea/
+
+# File temporanei di sistema operativo
+.DS_Store
+Thumbs.db
