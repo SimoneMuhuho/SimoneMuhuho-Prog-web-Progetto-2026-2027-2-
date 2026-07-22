@@ -22,7 +22,9 @@ rad.json
 TestResults.xml
 
 ### DJANGO & PYTHON ###
-# Ambienti virtuali (ogni membro del gruppo ne crea uno proprio)
+# Ambienti virtuali (incluso .venv con il punto)
+.venv/
+.venv*/
 venv/
 venv_*/
 env/
