@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- 1. AGGIUNGI QUESTO: Il CSS di Bootstrap 5 -->
+    <title>{% block title %}SIM Salabim{% endblock %}</title> 
+    <link rel="stylesheet" href="{% static 'css/new-style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- HEADER PERSONALIZZATO (Stile Immagine 1) -->
+    <header class="custom-header">
+        <div class="header-container">
+            <h1 class="logo-title">
+                <i class="fa-solid fa-sim-card logo-icon"></i>
+                <span>SIM Salabim</span>
+            </h1>
+        </div>
+    </header>
+
+    <!-- NAVBAR A PILLOLE (Stile Immagine 1) -->
+    <nav class="custom-navbar">
+        <div class="nav-container">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{% url 'contratti' %}">Contratti</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Telefonate</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">SIM <span class="arrow-down">▼</span></a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENITORE (Usa la classe corretta del tuo layout personalizzato) -->
+    <main class="layout-1">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white text-center py-3 border-top mt-auto text-muted">
+        <div class="container">
+            <small>
+                Nota: Tutti i dati visualizzati sono generati casualmente a scopo didattico.<br>
+                Progetto PW. © 2026 Università degli Studi di Bergamo
+            </small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
