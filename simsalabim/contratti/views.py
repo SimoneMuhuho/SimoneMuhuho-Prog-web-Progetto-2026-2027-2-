@@ -7,15 +7,12 @@ import json
 # Importiamo tutti i modelli corretti
 from .models import ContrattoTelefonico, Telefonata, SIMAttiva, SIMNonAttiva
 
-# ---------------------------------------------------------
+
 # 1. VISTA HTML: Mostra l'interfaccia grafica
-# ---------------------------------------------------------
 def lista_contratti(request):
     return render(request, 'contratti/contratti.html')
 
-# ---------------------------------------------------------
 # 2. API LETTURA: Fornisce i dati alla tabella
-# ---------------------------------------------------------
 def api_contratti(request):
     action = request.GET.get('action') or request.POST.get('action')
 
@@ -40,9 +37,8 @@ def api_contratti(request):
 
     return JsonResponse({'success': False, 'message': 'Azione non valida'}, status=400)
 
-# ---------------------------------------------------------
 # 3. API SCRITTURA: Logica di attivazione della SIM
-# ---------------------------------------------------------
+
 def attiva_sim(request):
     if request.method == 'POST':
         numero_contratto = request.POST.get('numeroContratto')

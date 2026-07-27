@@ -1373,9 +1373,7 @@ tr:nth-child(even) {
 }
 
 
-/* ==========================================================================
-   HEADER & NAVBAR CAPSULE STYLING (STYLE REPLICATION)
-   ========================================================================== */
+/* HEADER & NAVBAR CAPSULE STYLING (STYLE REPLICATION)*/
 
 /* Reset di sicurezza per evitare i punti elenco dell'immagine 2 */
 .custom-header, .custom-navbar {
@@ -1454,9 +1452,7 @@ tr:nth-child(even) {
 
 
 
-/* ==========================================================================
-   RIPRISTINO E STILIZZAZIONE MODALE (SENZA BOOTSTRAP GLOBALE)
-   ========================================================================== */
+/* RIPRISTINO E STILIZZAZIONE MODALE (SENZA BOOTSTRAP GLOBALE)*/
 
 /* 1. Il contenitore di sfondo (oscuro e sfocato) */
 .modal {

@@ -61,4 +61,3 @@ class Telefonata(models.Model):
 
     def __str__(self):
         return f"Chiamata da {self.effettuata_da_id} a {self.numero_chiamato}"
-# Create your models here.
