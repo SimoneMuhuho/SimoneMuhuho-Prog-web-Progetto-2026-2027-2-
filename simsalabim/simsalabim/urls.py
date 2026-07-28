@@ -16,8 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('contratti/', include('contratti.urls')),
+    path('', include('gestione.urls')),
+    # Redirige la home alla pagina Contratti finché non esiste una vera dashboard
+    path('', RedirectView.as_view(pattern_name='contratti'), name='home'),
 ]

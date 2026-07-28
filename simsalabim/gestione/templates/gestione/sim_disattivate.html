@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SIM Disattivate - SIM Salabim{% endblock %}
+
+{% block content %}
+<main class="layout-1">
+
+    <!-- COLONNA SINISTRA: SIDEBAR RICERCA -->
+    <aside class="sidebar-filtro">
+        <div class="sidebar-header-box">
+            <h3><i class="fa-solid fa-sliders"></i> RICERCA</h3>
+        </div>
+
+        <div class="filtro-group">
+            <label for="filtro-codice">CODICE SIM</label>
+            <input type="text" id="filtro-codice" placeholder="es. 6261142...">
+        </div>
+
+        <div class="filtro-group">
+            <label for="filtro-contratto">N° CONTRATTO</label>
+            <input type="text" id="filtro-contratto" placeholder="es. +39 335...">
+        </div>
+
+        <div class="filtro-group">
+            <label for="filtro-tipo-sim">TIPO SIM</label>
+            <select id="filtro-tipo-sim">
+                <option value="">Tutti</option>
+                <option value="nano">Nano</option>
+                <option value="micro">Micro</option>
+                <option value="standard">Standard</option>
+                <option value="eSIM">eSIM</option>
+            </select>
+        </div>
+
+        <div class="filtro-group-inline">
+            <div class="filtro-group-half">
+                <label for="filtro-dal">DISATTIVAZIONE DAL</label>
+                <input type="date" id="filtro-dal">
+            </div>
+            <div class="filtro-group-half">
+                <label for="filtro-al">DISATTIVAZIONE AL</label>
+                <input type="date" id="filtro-al">
+            </div>
+        </div>
+
+        <div class="filtro-actions" style="margin-top: 25px;">
+            <button id="btn-cerca" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-magnifying-glass"></i> Cerca
+            </button>
+            <button id="btn-azzera" class="btn btn-link btn-block" style="text-align: center; margin-top: 10px; display: block; color: var(--text-muted);">
+                Azzera
+            </button>
+        </div>
+
+        <div class="dashed-line" style="border-top: 1px dashed #ccc; margin: 20px 0;"></div>
+
+        <div class="sidebar-footer-risultati" style="display: flex; justify-content: space-between; align-items: center; font-weight: bold;">
+            <span style="color: var(--text-dark);">RISULTATI</span>
+            <span id="contatore-risultati" style="color: #ff6b6b; font-size: 1.2rem;">0</span>
+        </div>
+    </aside>
+
+    <!-- COLONNA DESTRA: TABELLA SIM DISATTIVATE -->
+    <section class="contenuto-risultati">
+
+        <h2>SIM Disattivate</h2>
+
+        <div class="table-wrap" style="margin-top: 20px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>CODICE SIM</th>
+                        <th>N° CONTRATTO</th>
+                        <th>TIPO SIM</th>
+                        <th>DATA ATTIVAZIONE</th>
+                        <th>DATA DISATTIVAZIONE</th>
+                        <th>DETTAGLIO</th>
+                    </tr>
+                </thead>
+                <tbody id="tabella-sim-body">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px; color: #888;">
+                            Caricamento SIM disattivate in corso...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+</main>
+
+<!-- MODAL DETTAGLIO SIM DISATTIVATA -->
+<div class="modal fade" id="modalDettaglioSIM" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Dettaglio SIM Disattivata</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="detail-grid">
+                    <dt>Codice SIM</dt>         <dd id="d-codice">—</dd>
+                    <dt>N° Contratto</dt>        <dd id="d-contratto">—</dd>
+                    <dt>Tipo SIM</dt>            <dd id="d-tipo-sim">—</dd>
+                    <dt>Data Attivazione</dt>    <dd id="d-data-att">—</dd>
+                    <dt>Data Disattivazione</dt> <dd id="d-data-disatt">—</dd>
+                </dl>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const modalElement = document.getElementById('modalDettaglioSIM');
+    if (modalElement) {
+        document.body.appendChild(modalElement);
+    }
+
+    // Precompila il filtro contratto se si arriva da un link (es. dalla pagina Contratti)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('contratto')) {
+        document.getElementById('filtro-contratto').value = urlParams.get('contratto');
+    }
+
+    let _tutteLeSIM = [];
+
+    function fmtData(iso) {
+        if (!iso) return '—';
+        const p = iso.split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function caricaERicorda() {
+        const tbody = document.getElementById('tabella-sim-body');
+        fetch("{% url 'api_sim_disattive' %}?action=list")
+            .then(res => res.json())
+            .then(r => {
+                if (!r.success) return;
+                _tutteLeSIM = r.data;
+                applicaFiltri();
+            })
+            .catch(() => {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:red;">Errore di caricamento dei dati dal server.</td></tr>`;
+            });
+    }
+
+    function applicaFiltri() {
+        const codice    = document.getElementById('filtro-codice').value.trim().toLowerCase();
+        const contratto = document.getElementById('filtro-contratto').value.trim().toLowerCase();
+        const tipoSim   = document.getElementById('filtro-tipo-sim').value;
+        const dal       = document.getElementById('filtro-dal').value;
+        const al        = document.getElementById('filtro-al').value;
+
+        let righe = _tutteLeSIM;
+        if (codice)    righe = righe.filter(r => (r.codice || '').toLowerCase().includes(codice));
+        if (contratto) righe = righe.filter(r => (r.eraAssociataA || '').toLowerCase().includes(contratto));
+        if (tipoSim)   righe = righe.filter(r => r.tipoSIM === tipoSim);
+        if (dal)       righe = righe.filter(r => r.dataDisattivazione >= dal);
+        if (al)        righe = righe.filter(r => r.dataDisattivazione <= al);
+
+        document.getElementById('contatore-risultati').textContent = righe.length;
+
+        const tbody = document.getElementById('tabella-sim-body');
+        tbody.innerHTML = '';
+
+        if (righe.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:#999;">Nessuna SIM disattivata trovata.</td></tr>`;
+            return;
+        }
+
+        righe.forEach(r => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="text-left"><code>${r.codice}</code></td>
+                <td class="text-left"><strong>${r.eraAssociataA ?? '—'}</strong></td>
+                <td class="text-left"><span class="badge">${r.tipoSIM}</span></td>
+                <td class="text-left">${fmtData(r.dataAttivazione)}</td>
+                <td class="text-left">${fmtData(r.dataDisattivazione)}</td>
+                <td class="text-center">
+                    <button class="btn-dettaglio" data-codice="${r.codice}">Apri</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.querySelectorAll('.btn-dettaglio').forEach(btn => {
+            btn.addEventListener('click', function() {
+                apriDettaglio(this.getAttribute('data-codice'));
+            });
+        });
+    }
+
+    function apriDettaglio(codice) {
+        fetch(`{% url 'api_sim_disattive' %}?action=get&codice=${encodeURIComponent(codice)}`)
+            .then(res => res.json())
+            .then(r => {
+                if (!r.success) { alert('Impossibile caricare il dettaglio: ' + r.message); return; }
+                const d = r.data;
+                document.getElementById('d-codice').textContent = d.codice;
+                document.getElementById('d-contratto').textContent = d.eraAssociataA ?? '—';
+                document.getElementById('d-tipo-sim').textContent = d.tipoSIM;
+                document.getElementById('d-data-att').textContent = fmtData(d.dataAttivazione);
+                document.getElementById('d-data-disatt').textContent = fmtData(d.dataDisattivazione);
+                new bootstrap.Modal(document.getElementById('modalDettaglioSIM')).show();
+            })
+            .catch(() => alert('Errore di rete nel caricamento del dettaglio.'));
+    }
+
+    document.getElementById('btn-cerca').addEventListener('click', applicaFiltri);
+    document.getElementById('btn-azzera').addEventListener('click', function() {
+        document.getElementById('filtro-codice').value = '';
+        document.getElementById('filtro-contratto').value = '';
+        document.getElementById('filtro-tipo-sim').value = '';
+        document.getElementById('filtro-dal').value = '';
+        document.getElementById('filtro-al').value = '';
+        applicaFiltri();
+    });
+
+    caricaERicorda();
+});
+</script>
+{% endblock %}

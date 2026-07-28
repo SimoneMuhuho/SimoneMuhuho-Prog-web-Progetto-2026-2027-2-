@@ -1,0 +1,16 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    # Pagine
+    path('contratti/', views.lista_contratti, name='contratti'),
+    path('sim-disattivate/', views.lista_sim_disattivate, name='sim_disattivate'),
+
+    # API - Contratti
+    path('api/contratti/', views.api_contratti, name='api_contratti'),
+    path('api/contratti/attiva/', views.attiva_sim, name='attiva_sim'),
+    path('api/contratti/disattiva/', views.disattiva_sim, name='disattiva_sim'),
+
+    # API - SIM Disattivate
+    path('api/sim-disattivate/', views.api_sim_disattive, name='api_sim_disattive'),
+]

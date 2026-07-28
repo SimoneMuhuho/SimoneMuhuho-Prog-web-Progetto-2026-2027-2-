@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contratti Telefonici - SIM Salabim{% endblock %}
+
+{% block content %}
+<main class="layout-1">
+
+    <!-- COLONNA SINISTRA: SIDEBAR RICERCA -->
+    <aside class="sidebar-filtro">
+        <div class="sidebar-header-box">
+            <h3><i class="fa-solid fa-sliders"></i> RICERCA</h3>
+        </div>
+
+        <div class="filtro-group">
+            <label for="filtro-numero">NUMERO</label>
+            <input type="text" id="filtro-numero" placeholder="es. +39 333...">
+        </div>
+
+        <div class="filtro-group">
+            <label for="filtro-tipo">TIPO</label>
+            <select id="filtro-tipo">
+                <option value="">Tutti</option>
+                <option value="ricarica">Ricarica</option>
+                <option value="consumo">Consumo</option>
+            </select>
+        </div>
+
+        <div class="filtro-group-inline">
+            <div class="filtro-group-half">
+                <label for="filtro-dal">ATTIVAZIONE DAL</label>
+                <input type="date" id="filtro-dal">
+            </div>
+            <div class="filtro-group-half">
+                <label for="filtro-al">ATTIVAZIONE AL</label>
+                <input type="date" id="filtro-al">
+            </div>
+        </div>
+
+        <div class="filtro-actions" style="margin-top: 25px;">
+            <button id="btn-cerca" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-magnifying-glass"></i> Cerca
+            </button>
+            <button id="btn-azzera" class="btn btn-link btn-block" style="text-align: center; margin-top: 10px; display: block; color: var(--text-muted);">
+                Azzera
+            </button>
+        </div>
+
+        <div class="dashed-line" style="border-top: 1px dashed #ccc; margin: 20px 0;"></div>
+
+        <div class="sidebar-footer-risultati" style="display: flex; justify-content: space-between; align-items: center; font-weight: bold;">
+            <span style="color: var(--text-dark);">RISULTATI</span>
+            <span id="contatore-risultati" style="color: #ff6b6b; font-size: 1.2rem;">0</span>
+        </div>
+    </aside>
+
+    <!-- COLONNA DESTRA: TABELLA CONTRATTI -->
+    <section class="contenuto-risultati">
+
+        <h2>Contratti Telefonici</h2>
+
+        <div class="table-wrap" style="margin-top: 20px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>NUMERO</th>
+                        <th>DATA ATTIVAZIONE</th>
+                        <th>TIPO</th>
+                        <th>MINUTI RESIDUI</th>
+                        <th>CREDITO RESIDUO</th>
+                        <th>N° TELEFONATE</th>
+                        <th>SIM ATTIVA</th>
+                        <th>ATTIVA SIM</th>
+                        <th>DETTAGLIO</th>
+                    </tr>
+                </thead>
+                <tbody id="tabella-contratti-body">
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 30px; color: #888;">
+                            Caricamento contratti in corso...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+</main>
+
+<!-- MODAL PER L'ATTIVAZIONE DELLA SIM -->
+<div class="modal fade" id="modalAttivaSIM" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Attiva Nuova SIM</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="form-attiva-sim">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p>Stai attivando una SIM per il contratto numero: <strong id="modal-numero-display">-</strong></p>
+                    <input type="hidden" id="modal-numero-contratto" name="numeroContratto">
+
+                    <div class="mb-3">
+                        <label for="modal-tipo-sim" class="form-label">Tipo SIM Richiesto</label>
+                        <select class="form-select" id="modal-tipo-sim" name="tipoSIM" required>
+                            <option value="nano">Nano</option>
+                            <option value="micro">Micro</option>
+                            <option value="standard">Standard</option>
+                            <option value="eSIM">eSIM</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="modal-codice-sim" class="form-label">Codice SIM Specifico (Opzionale)</label>
+                        <input type="text" class="form-control" id="modal-codice-sim" name="codiceSIM" placeholder="Lascia vuoto per prima disponibile">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <button type="submit" class="btn btn-success">Conferma Attivazione</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const modalElement = document.getElementById('modalAttivaSIM');
+    if (modalElement) {
+        document.body.appendChild(modalElement);
+    }
+
+    caricaContratti();
+
+    document.getElementById('btn-cerca').addEventListener('click', caricaContratti);
+
+    document.getElementById('btn-azzera').addEventListener('click', function() {
+        document.getElementById('filtro-numero').value = '';
+        document.getElementById('filtro-tipo').value = '';
+        document.getElementById('filtro-dal').value = '';
+        document.getElementById('filtro-al').value = '';
+        caricaContratti();
+    });
+
+    function caricaContratti() {
+        const numero = document.getElementById('filtro-numero').value.trim();
+        const tipo = document.getElementById('filtro-tipo').value;
+        const dal = document.getElementById('filtro-dal').value;
+        const al = document.getElementById('filtro-al').value;
+
+        const url = "{% url 'api_contratti' %}?action=list";
+        const tbody = document.getElementById('tabella-contratti-body');
+
+        fetch(url)
+            .then(response => response.json())
+            .then(res => {
+                if (!res.success) return;
+                let contratti = res.data;
+
+                if (numero) contratti = contratti.filter(c => c.numero.includes(numero));
+                if (tipo) contratti = contratti.filter(c => c.tipo === tipo);
+                if (dal) contratti = contratti.filter(c => c.dataAttivazione >= dal);
+                if (al) contratti = contratti.filter(c => c.dataAttivazione <= al);
+
+                document.getElementById('contatore-risultati').textContent = contratti.length;
+
+                tbody.innerHTML = '';
+
+                if (contratti.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 20px; color: #999;">Nessun contratto corrisponde ai filtri selezionati.</td></tr>`;
+                    return;
+                }
+
+                contratti.forEach(c => {
+                    const minutiDisplay = c.tipo === 'consumo' ? c.minutiResidui : '—';
+                    const creditoDisplay = c.tipo === 'ricarica' ? `${c.creditoResiduo.toFixed(2)} €` : '—';
+
+                    let dataFormatted = c.dataAttivazione;
+                    if (c.dataAttivazione) {
+                        const parti = c.dataAttivazione.split('-');
+                        if (parti.length === 3) dataFormatted = `${parti[2]}/${parti[1]}/${parti[0]}`;
+                    }
+
+                    let simBadge;
+                    if (c.simAttiva) {
+                        simBadge = `<span class="link-sim-attiva">${c.simAttiva}</span>`;
+                    } else if (c.numDisattive > 0) {
+                        simBadge = `<a href="{% url 'sim_disattivate' %}?contratto=${encodeURIComponent(c.numero)}" class="link-sim-disattivata">Sim Disattivate</a>`;
+                    } else {
+                        simBadge = `<span class="link-sim-non-attiva">Nessuna</span>`;
+                    }
+
+                    // FIX: il bottone Attiva è disabilitato se il contratto ha già una SIM attiva (vincolo 1:1)
+                    const btnAttiva = c.simAttiva
+                        ? `<button class="btn-attiva-sim" disabled title="Il contratto ha già una SIM attiva">Attiva</button>`
+                        : `<button class="btn-attiva-sim btn-attiva-trigger" data-numero="${c.numero}">Attiva</button>`;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="text-left"><strong>${c.numero}</strong></td>
+                        <td class="text-left">${dataFormatted}</td>
+                        <td class="text-left"><span class="badge badge-${c.tipo}">${c.tipo}</span></td>
+                        <td class="text-right">${minutiDisplay}</td>
+                        <td class="text-right">${creditoDisplay}</td>
+                        <td class="text-right">${c.numTelefonate}</td>
+                        <td class="text-center">${simBadge}</td>
+                        <td class="text-center">${btnAttiva}</td>
+                        <td class="text-center">—</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.querySelectorAll('.btn-attiva-trigger').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const num = this.getAttribute('data-numero');
+                        document.getElementById('modal-numero-contratto').value = num;
+                        document.getElementById('modal-numero-display').textContent = num;
+                        const myModal = new bootstrap.Modal(document.getElementById('modalAttivaSIM'));
+                        myModal.show();
+                    });
+                });
+            })
+            .catch(() => {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: red;">Errore di caricamento dei dati dal server.</td></tr>`;
+            });
+    }
+
+    document.getElementById('form-attiva-sim').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+
+        fetch("{% url 'attiva_sim' %}", {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const modalEl = document.getElementById('modalAttivaSIM');
+                bootstrap.Modal.getInstance(modalEl).hide();
+                caricaContratti();
+            } else {
+                alert("Errore: " + data.message);
+            }
+        })
+        .catch(() => alert("Errore di rete durante l'attivazione della SIM."));
+    });
+});
+</script>
+{% endblock %}
