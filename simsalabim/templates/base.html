@@ -4,16 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- 1. AGGIUNGI QUESTO: Il CSS di Bootstrap 5 -->
     <title>{% block title %}SIM Salabim{% endblock %}</title> 
     <link rel="stylesheet" href="{% static 'css/new-style.css' %}">
-
     {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-    <!-- HEADER PERSONALIZZATO (Stile Immagine 1) -->
+    <!-- HEADER PERSONALIZZATO -->
     <header class="custom-header">
         <div class="header-container">
             <h1 class="logo-title">
@@ -23,7 +20,7 @@
         </div>
     </header>
 
-    <!-- NAVBAR A PILLOLE (Stile Immagine 1) -->
+    <!-- NAVBAR A PILLOLE -->
     <nav class="custom-navbar">
         <div class="nav-container">
             <ul class="nav-menu">
@@ -36,8 +33,16 @@
                 <li class="nav-item">
                     <a class="nav-link" href="#">Telefonate</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'sim_disattivate' %}active{% endif %}" href="{% url 'sim_disattivate' %}">SIM Disattivate</a>
+                <li>
+                    <div class="dropdown">
+                        <button class="dropbtn">SIM</button>
+                        <div class="dropdown-content">
+                            <!-- Link corretto per le SIM Attive ( altrimenti  #) -->
+                            <a href="#" class="nav-link">Attive</a>
+                            <a class="nav-link {% if request.resolver_match.url_name == 'sim_disattivate' %}active{% endif %}" href="{% url 'sim_disattivate' %}">SIM Disattivate</a>
+                            <a class="nav-link {% if request.resolver_match.url_name == 'sim_non_attive' %}active{% endif %}" href="{% url 'sim_non_attive' %}">Non Attive</a>
+                        </div>
+                    </div>
                 </li>
             </ul>
         </div>
@@ -68,4 +73,3 @@
     {% block extra_js %}{% endblock %}
 </body>
 </html>
-

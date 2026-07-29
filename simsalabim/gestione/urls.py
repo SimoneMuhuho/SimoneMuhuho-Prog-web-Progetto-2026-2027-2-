@@ -13,4 +13,9 @@ urlpatterns = [
 
     # API - SIM Disattivate
     path('api/sim-disattivate/', views.api_sim_disattive, name='api_sim_disattive'),
+
+
+    # API - SIM Non Attive
+    path('sim-non-attive/', views.lista_sim_non_attive, name='sim_non_attive'),
+    path('api/sim-non-attive/', views.api_sim_non_attive, name='api_sim_non_attive'),
 ]

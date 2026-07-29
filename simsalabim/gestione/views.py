@@ -55,8 +55,6 @@ def attiva_sim(request):
         with transaction.atomic():
             contratto = ContrattoTelefonico.objects.select_for_update().get(numero=numero_contratto)
 
-            # FIX CRITICO: verifica esplicita del vincolo 1:1 PRIMA di procedere,
-            # cosi' l'utente riceve un messaggio chiaro invece di un IntegrityError.
             if SIMAttiva.objects.filter(associata_a=contratto).exists():
                 return JsonResponse(
                     {'success': False, 'message': 'Il contratto ha già una SIM attiva associata.'},
@@ -75,9 +73,6 @@ def attiva_sim(request):
             else:
                 return JsonResponse({'success': False, 'message': 'Specifica codice o tipo SIM.'}, status=400)
 
-            # Elimino prima il record sorgente: durante uno spostamento tra tabelle
-            # SIM (magazzino -> attiva) lo stesso codice non deve mai risultare
-            # presente in due tabelle contemporaneamente, nemmeno per un istante.
             codice_sim = sim_magazzino.codice
             tipo_sim_sim = sim_magazzino.tipo_sim
             sim_magazzino.delete()
@@ -109,7 +104,6 @@ def attiva_sim(request):
 
 
 def disattiva_sim(request):
-    """NUOVA: sposta una SIM da SIMAttiva a SIMDisattiva (era assente)."""
     if request.method != 'POST':
         return JsonResponse({'success': False, 'message': 'Metodo non consentito. Usa POST.'}, status=405)
 
@@ -150,7 +144,7 @@ def disattiva_sim(request):
 
 
 # ══════════════════════════════════════════════════════════════════════
-# PAGINA: SIM Disattivate (NUOVA)
+# PAGINA: SIM Disattivate
 # ══════════════════════════════════════════════════════════════════════
 
 def lista_sim_disattivate(request):
@@ -166,7 +160,7 @@ def api_sim_disattive(request):
         return JsonResponse({'success': True, 'data': data})
 
     if action == 'get':
-        codice = request.GET.get('codice', '')
+        codice = request.GET.get('codice', '').strip()
         if not codice:
             return JsonResponse({'success': False, 'message': 'Codice mancante'})
         try:
@@ -194,3 +188,37 @@ def _serializza_sim_disattiva(s):
         'dataAttivazione': s.data_attivazione.strftime('%Y-%m-%d'),
         'dataDisattivazione': s.data_disattivazione.strftime('%Y-%m-%d'),
     }
+
+
+# ══════════════════════════════════════════════════════════════════════
+# PAGINA: SIM Non Attive (Magazzino)
+# ══════════════════════════════════════════════════════════════════════
+
+def lista_sim_non_attive(request):
+    return render(request, 'gestione/sim_non_attive.html')
+
+
+def api_sim_non_attive(request):
+    action = request.GET.get('action') or request.POST.get('action', 'list')
+
+    if action == 'list':
+        sims = SIMNonAttiva.objects.all()
+        data = [{'codice': s.codice, 'tipoSIM': s.tipo_sim} for s in sims]
+        return JsonResponse({'success': True, 'data': data})
+
+    elif action == 'get':
+        # FIX: .strip() previene spazi vuoti o formattazioni anomale sui codici numerici lunghi
+        codice = request.GET.get('codice', '').strip()
+        if not codice:
+            return JsonResponse({'success': False, 'message': 'Codice mancante'})
+            
+        try:
+            s = SIMNonAttiva.objects.get(codice=codice)
+            return JsonResponse({
+                'success': True, 
+                'data': {'codice': s.codice, 'tipoSIM': s.tipo_sim}
+            })
+        except SIMNonAttiva.DoesNotExist:
+            return JsonResponse({'success': False, 'message': 'SIM non trovata'})
+
+    return JsonResponse({'success': False, 'message': 'Azione non valida'}, status=400)
