@@ -44,21 +44,20 @@
             </div>
         </div>
 
-        <div class="filtro-actions" style="margin-top: 25px;">
-            <button id="btn-cerca" class="btn btn-primary btn-block">
-                <i class="fa-solid fa-magnifying-glass"></i> Cerca
-            </button>
-            <button id="btn-azzera" class="btn btn-link btn-block" style="text-align: center; margin-top: 10px; display: block; color: var(--text-muted);">
-                Azzera
-            </button>
+        <div class="filtro-actions">
+            <button id="btn-cerca" class="btn btn-primary btn-block">Cerca</button>
+            <button id="btn-azzera" class="btn btn-block btn-outline">Azzera</button>
         </div>
 
-        <div class="dashed-line" style="border-top: 1px dashed #ccc; margin: 20px 0;"></div>
+        <div class="dashed-line"></div>
 
-        <div class="sidebar-footer-risultati" style="display: flex; justify-content: space-between; align-items: center; font-weight: bold;">
-            <span style="color: var(--text-dark);">RISULTATI</span>
-            <span id="contatore-risultati" style="color: #ff6b6b; font-size: 1.2rem;">0</span>
+        <div class="sidebar-results-footer">
+            <div class="results-num">
+                <span class="label">Risultati</span>
+                <span class="count" id="contatore-risultati">0</span>
+            </div>
         </div>
+
     </aside>
 
     <!-- COLONNA DESTRA: TABELLA SIM DISATTIVATE -->

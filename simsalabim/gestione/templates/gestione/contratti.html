@@ -37,21 +37,20 @@
             </div>
         </div>
 
-        <div class="filtro-actions" style="margin-top: 25px;">
-            <button id="btn-cerca" class="btn btn-primary btn-block">
-                <i class="fa-solid fa-magnifying-glass"></i> Cerca
-            </button>
-            <button id="btn-azzera" class="btn btn-link btn-block" style="text-align: center; margin-top: 10px; display: block; color: var(--text-muted);">
-                Azzera
-            </button>
+        <div class="filtro-actions">
+            <button id="btn-cerca" class="btn btn-primary btn-block">Cerca</button>
+            <button id="btn-azzera" class="btn btn-block btn-outline">Azzera</button>
         </div>
 
-        <div class="dashed-line" style="border-top: 1px dashed #ccc; margin: 20px 0;"></div>
+        <div class="dashed-line"></div>
 
-        <div class="sidebar-footer-risultati" style="display: flex; justify-content: space-between; align-items: center; font-weight: bold;">
-            <span style="color: var(--text-dark);">RISULTATI</span>
-            <span id="contatore-risultati" style="color: #ff6b6b; font-size: 1.2rem;">0</span>
+        <div class="sidebar-results-footer">
+            <div class="results-num">
+                <span class="label">Risultati</span>
+                <span class="count" id="contatore-risultati">0</span>
+            </div>
         </div>
+
     </aside>
 
     <!-- COLONNA DESTRA: TABELLA CONTRATTI -->
@@ -76,7 +75,7 @@
                 </thead>
                 <tbody id="tabella-contratti-body">
                     <tr>
-                        <td colspan="9" style="text-align: center; padding: 30px; color: #888;">
+                        <td colspan="9" style="text-align: center; padding: 20px; color: #888;">
                             Caricamento contratti in corso...
                         </td>
                     </tr>
@@ -128,11 +127,6 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-
-    const modalElement = document.getElementById('modalAttivaSIM');
-    if (modalElement) {
-        document.body.appendChild(modalElement);
-    }
 
     caricaContratti();
 
@@ -219,7 +213,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         const num = this.getAttribute('data-numero');
                         document.getElementById('modal-numero-contratto').value = num;
                         document.getElementById('modal-numero-display').textContent = num;
-                        const myModal = new bootstrap.Modal(document.getElementById('modalAttivaSIM'));
+                        const modalEl = document.getElementById('modalAttivaSIM');
+                        const myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
                         myModal.show();
                     });
                 });
@@ -249,6 +244,11 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         })
         .catch(() => alert("Errore di rete durante l'attivazione della SIM."));
+    });
+
+    // Reset automatico del form alla chiusura della modale
+    document.getElementById('modalAttivaSIM').addEventListener('hidden.bs.modal', function () {
+        document.getElementById('form-attiva-sim').reset();
     });
 });
 </script>

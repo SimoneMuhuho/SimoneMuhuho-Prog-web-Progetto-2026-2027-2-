@@ -1228,392 +1228,43 @@ tr:nth-child(even) {
     scrollbar-color: rgba(103, 123, 138, 0.2) transparent;
 }
 
-/* ------------------------------------ */
+/* ------------------------------------------------------------------- */
 
-/* FINESTRA MODALE */
+/* RIPRISTINO HEADER E NAVBAR PERSONALIZZATA - Compatibilità Bootstrap */
 
-/* 1. LO SFONDO OSCURATO DIETRO IL POPUP */
-.modal-overlay {
-    position: fixed; 
-    top: 0; 
-    left: 0; 
-    width: 100%; 
-    height: 100%; 
-    background: rgba(43, 24, 16, 0.5); /* Effetto vetro oscurato marrone/grigio caldo anziché verde scuro */
-    z-index: 2000; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-    backdrop-filter: blur(4px); /* sfoca leggermente il sito dietro la modale */
-}
-
-/* 2. IL RIQUADRO BIANCO DEL POPUP */
-.modal{
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    
-    /* Utilizziamo Viewport Width e Height per occupare il 100% del display reale */
-    width: 100vw !important;
-    height: 100vh !important;
-    
-    /* Un z-index astronomico per spaccare qualsiasi layout a colonne */
-    z-index: 999999 !important; 
-    
-    background-color: rgba(0, 0, 0, 0.5) !important;
-    backdrop-filter: blur(5px) !important;
-    
-    /* Centramento assoluto del box bianco nello schermo */
-    display: none; 
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-}
-
-/* 3. L'HEADER DELLA MODALE (La striscia in alto nel popup) */
-.modal-header {
-    background-color: #F8F9FA;
-    color: var(--text-main); 
-    padding: 20px 24px; 
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    border-bottom: 1px solid #E9ECEF;
-}
-
-.modal-header h3 { 
-    margin: 0; 
-    font-size: 18px;
-    font-weight: 700;
-} 
-
-/* Il tasto X per chiudere */
-.modal-close { 
-    background: none; 
-    border: none; 
-    color: #8A92A6; 
-    font-size: 1.3rem; 
-    cursor: pointer; 
-    transition: color 0.2s;
-} 
-.modal-close:hover {
-    color: var(--red); /* Diventa salmone quando ci passi sopra */
-}
-
-/* 4. IL CORPO CENTRALE (I dati dentro il popup) */
-.modal-body { 
-    padding: 24px; 
-    overflow-y: auto; 
-} 
-
-/* Il piedino in basso */
-.modal-footer { 
-    padding: 16px 24px; 
-    border-top: 1px solid #E9ECEF; 
-    text-align: right; 
-    background-color: #F8F9FA;
-} 
-
-/* 5. STRUTTURA DEI DETTAGLI INTERNI */
-.detail-section { 
-    margin-bottom: 24px; 
-} 
-
-/* I sottotitoli interni (es. "Dati SIM") */
-.detail-section h4 { 
-    border-bottom: 2px solid #F1F3F5; 
-    padding-bottom: 6px; 
-    color: var(--red);
-    font-size: 14px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 0;
-} 
-
-/* La griglia dei dati chiave-valore */
-.detail-grid { 
-    display: grid; 
-    grid-template-columns: auto 1fr; 
-    gap: 8px 16px; 
-    font-size: 14px;
-} 
-.detail-grid dt { 
-    font-weight: 600; 
-    color: #626260; /* Nome del campo leggermente grigio */
-} 
-.detail-grid dd { 
-    margin: 0; 
-    color: var(--text-main); /* Il valore vero e proprio è scuro e leggibile */
-} 
-
-/* 6. BOX DI NOTIFICA E AVVISI */
-#msg-box { display: none; } 
-.msg-box { 
-    padding: 12px 16px; 
-    margin-bottom: 16px; 
-    border-radius: 12px; 
-    font-weight: 600; 
-    font-size: 14px;
-} 
-
-/* Se c'è un errore (es. connessione fallita) */
-.msg-error { 
-    background-color: #FFF0EE; 
-    border: 1px solid #FFD0CB; 
-    color: #D65B45; 
-} 
-
-/* Testi di caricamento nella tabella */
-.loading, .no-data { 
-    text-align: center; 
-    font-style: italic; 
-    color: #8A92A6;
-    padding: 30px !important;
-}
-
-
-/* HEADER & NAVBAR CAPSULE STYLING (STYLE REPLICATION)*/
-
-/* Reset di sicurezza per evitare i punti elenco dell'immagine 2 */
-.custom-header, .custom-navbar {
-    background-color: #ffffff;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-/* --- Struttura dell'Header --- */
-.custom-header {
-    padding: 18px 40px;
-    border-bottom: 1px solid #f2f4f7;
-}
-
-.logo-title {
-    margin: 0;
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #ff6b52; /* Il bellissimo corallo acceso del tuo brand */
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-/* --- Struttura della Navbar --- */
-.custom-navbar {
-    padding: 8px 40px;
-    border-bottom: 1px solid #eef2f5;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-    margin-bottom: 20px;
-}
-
-.nav-menu {
-    list-style: none !important; /* Rimuove definitivamente i pallini neri */
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px; /* Spazio tra i bottoni */
-}
-
-.nav-link {
-    display: block;
-    padding: 10px 24px;
-    color: #5b6b7c; /* Grigio elegante per i link non attivi */
-    text-decoration: none !important;
-    font-weight: 600;
-    font-size: 0.95rem;
-    border-radius: 50px; /* Effetto pillola perfetto */
-    transition: all 0.2s ease-in-out;
-}
-
-/* Hover sui bottoni spenti */
-.nav-link:hover {
-    color: #ff6b52;
-    background-color: #fff3f1;
-}
-
-/* --- BOTTONE ATTIVO (La pillola corallo con ombra) --- */
-.nav-link.active {
-    background-color: #ff6b52 !important;
-    color: #ffffff !important;
-    /* Questa ombra ricrea l'effetto morbido e moderno dello screen 1 */
-    box-shadow: 0 8px 20px rgba(255, 107, 82, 0.4); 
-}
-
-.arrow-down {
-    font-size: 0.7rem;
-    margin-left: 4px;
-    vertical-align: middle;
-    opacity: 0.7;
-}
-
-
-
-
-/* RIPRISTINO E STILIZZAZIONE MODALE (SENZA BOOTSTRAP GLOBALE)*/
-
-/* 1. Il contenitore di sfondo (oscuro e sfocato) */
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 1050;
-    display: none; /* Nasconde la modale di default */
-    width: 100%;
-    height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    outline: 0;
-    background-color: rgba(0, 0, 0, 0.45); /* Sfondo scuro trasparente */
-    backdrop-filter: blur(4px); /* Bellissimo effetto sfocato moderno */
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-}
-
-/* Quando Bootstrap JS o il tuo script aggiunge la classe .show */
-.modal.show {
+/* Toglie i pallini e allinea la lista in orizzontale */
+.custom-navbar .nav-menu {
+    list-style: none !important;
+    padding-left: 0 !important;
+    margin-bottom: 0 !important;
     display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 15px !important; /* Spazio tra le opzioni del menu */
 }
 
-/* 2. La finestra popup centrale */
-.modal-dialog {
+/* Assicura che gli elementi stiano sulla stessa riga */
+.custom-navbar .nav-item {
+    display: inline-block !important;
+}
+
+/* Stile base per i link del menu */
+.custom-navbar .nav-link {
+    text-decoration: none !important;
+    color: #333 !important;
+    padding: 8px 16px !important;
+    border-radius: 20px !important;
+    display: inline-block !important;
+}
+
+/* Stato attivo e Hover per i link a pillola */
+.custom-navbar .nav-link.active {
+    background-color: var(--red) !important;
+    color: white !important;
+}
+
+/* Allineamento del dropdown SIM */
+.custom-navbar .dropdown {
     position: relative;
-    width: 100%;
-    max-width: 500px;
-    margin: 1.75rem;
-    pointer-events: none;
-    box-sizing: border-box;
-}
-
-.modal-content {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    pointer-events: auto;
-    background-color: #ffffff;
-    background-clip: padding-box;
-    border-radius: 16px; /* Angoli arrotondati coerenti con il tuo stile */
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-    outline: 0;
-    overflow: hidden;
-}
-
-/* 3. Intestazione della modale */
-.modal-header {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 24px;
-    border-bottom: 1px solid #f2f4f7;
-}
-
-.modal-title {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #333333;
-}
-
-/* Il bottone a X per chiudere */
-.btn-close {
-    background: none;
-    border: none;
-    font-size: 1.2rem;
-    cursor: pointer;
-    color: #999;
-    padding: 0;
-}
-.btn-close::before {
-    content: "✕";
-}
-.btn-close:hover {
-    color: #333;
-}
-
-/* 4. Corpo del Form */
-.modal-body {
-    position: relative;
-    flex: 1 1 auto;
-    padding: 24px;
-}
-
-/* Stilizzazione dei campi di input interni alla modale */
-.modal-body .form-label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #4a5568;
-    font-size: 0.9rem;
-}
-
-.modal-body .form-control,
-.modal-body .form-select {
-    width: 100%;
-    padding: 10px 14px;
-    font-size: 0.95rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    box-sizing: border-box;
-    color: #2d3748;
-    background-color: #fff;
-    transition: border-color 0.2s;
-}
-
-.modal-body .form-control:focus,
-.modal-body .form-select:focus {
-    outline: none;
-    border-color: #ff6b52; /* Focus colorato Corallo */
-}
-
-/* 5. Footer con i bottoni */
-.modal-footer {
-    display: flex;
-    flex-wrap: wrap;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 16px 24px;
-    border-top: 1px solid #f2f4f7;
-    gap: 12px;
-}
-
-/* Pulsante Annulla (Grigio) */
-.modal-footer .btn-secondary {
-    background-color: #f1f3f5;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 30px;
-    font-weight: 600;
-    color: #495057;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-.modal-footer .btn-secondary:hover {
-    background-color: #e9ecef;
-}
-
-/* Pulsante Conferma (Verde Success) */
-.modal-footer .btn-success {
-    background-color: #2ec4b6; /* Un bel verde pulito per la conferma */
-    border: none;
-    padding: 10px 24px;
-    border-radius: 30px;
-    font-weight: 600;
-    color: white;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(46, 196, 182, 0.2);
-    transition: background-color 0.2s, transform 0.1s;
-}
-.modal-footer .btn-success:hover {
-    background-color: #28b0a3;
-}
-
-/* Rimuove i vecchi backdrop nativi di Bootstrap che potrebbero oscurare tutto */
-.modal-backdrop {
-    display: none !important;
+    display: inline-block;
 }
