@@ -1,6 +1,8 @@
+import os
 import csv
 from datetime import datetime
 from django.core.management.base import BaseCommand
+from django.conf import settings
 from gestione.models import SIMDisattiva, ContrattoTelefonico
 
 
@@ -11,10 +13,18 @@ class Command(BaseCommand):
     )
 
     def add_arguments(self, parser):
-        parser.add_argument('csv_file', type=str, help='Percorso del file CSV')
+        parser.add_argument(
+            'csv_file', nargs='?', type=str, default=None,
+            help='Percorso del file CSV (opzionale: se omesso usa data/SIMDisattiva.csv)'
+        )
 
     def handle(self, *args, **kwargs):
-        csv_path = kwargs['csv_file']
+        csv_path = kwargs['csv_file'] or os.path.join(settings.BASE_DIR, 'data', 'SIMDisattiva.csv')
+
+        if not os.path.exists(csv_path):
+            self.stderr.write(self.style.ERROR(f"File non trovato nel percorso: {csv_path}"))
+            return
+
         count = 0
         saltate = 0
 

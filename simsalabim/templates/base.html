@@ -31,15 +31,15 @@
                     <a class="nav-link {% if request.resolver_match.url_name == 'contratti' %}active{% endif %}" href="{% url 'contratti' %}">Contratti</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Telefonate</a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'telefonate' %}active{% endif %}" href="{% url 'telefonate' %}">Telefonate</a>
                 </li>
                 <li>
                     <div class="dropdown">
                         <button class="dropbtn">SIM</button>
                         <div class="dropdown-content">
                             
-                            <a href="#" class="nav-link">Attive</a>
-                            <a class="nav-link {% if request.resolver_match.url_name == 'sim_disattivate' %}active{% endif %}" href="{% url 'sim_disattivate' %}">SIM Disattivate</a>
+                            <a class="nav-link {% if request.resolver_match.url_name == 'sim_attive' %}active{% endif %}" href="{% url 'sim_attive' %}">Attive</a>
+                            <a class="nav-link {% if request.resolver_match.url_name == 'sim_disattivate' %}active{% endif %}" href="{% url 'sim_disattivate' %}">Disattivate</a>
                             <a class="nav-link {% if request.resolver_match.url_name == 'sim_non_attive' %}active{% endif %}" href="{% url 'sim_non_attive' %}">Non Attive</a>
                         </div>
                     </div>

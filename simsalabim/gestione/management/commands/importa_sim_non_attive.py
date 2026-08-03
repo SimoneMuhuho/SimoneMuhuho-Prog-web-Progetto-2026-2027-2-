@@ -5,11 +5,17 @@ from django.conf import settings
 from gestione.models import SIMNonAttiva
 
 class Command(BaseCommand):
-    help = 'Importa le SIM non attive dal file CSV situato nella cartella data'
+    help = 'Importa le SIM non attive da un CSV (default: data/simnonattiva.csv)'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            'csv_file', nargs='?', type=str, default=None,
+            help='Percorso del file CSV (opzionale: se omesso usa data/simnonattiva.csv)'
+        )
 
     def handle(self, *args, **options):
         # Utilizziamo settings.BASE_DIR per raggiungere in sicurezza la cartella data alla root
-        file_path = os.path.join(settings.BASE_DIR, 'data', 'simnonattiva.csv')
+        file_path = options['csv_file'] or os.path.join(settings.BASE_DIR, 'data', 'simnonattiva.csv')
 
         if not os.path.exists(file_path):
             self.stderr.write(self.style.ERROR(f"File non trovato nel percorso: {file_path}"))

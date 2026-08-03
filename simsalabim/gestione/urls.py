@@ -18,4 +18,12 @@ urlpatterns = [
     # API - SIM Non Attive
     path('sim-non-attive/', views.lista_sim_non_attive, name='sim_non_attive'),
     path('api/sim-non-attive/', views.api_sim_non_attive, name='api_sim_non_attive'),
+
+    # Pagina + API - Telefonate
+    path('telefonate/', views.lista_telefonate, name='telefonate'),
+    path('api/telefonate/', views.api_telefonate, name='api_telefonate'),
+
+    # Pagina + API - SIM Attive
+    path('sim-attive/', views.lista_sim_attive, name='sim_attive'),
+    path('api/sim-attive/', views.api_sim_attive, name='api_sim_attive'),
 ]

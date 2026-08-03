@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.db import transaction
@@ -222,3 +224,247 @@ def api_sim_non_attive(request):
             return JsonResponse({'success': False, 'message': 'SIM non trovata'})
 
     return JsonResponse({'success': False, 'message': 'Azione non valida'}, status=400)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# PAGINA: Telefonate
+# ══════════════════════════════════════════════════════════════════════
+
+def lista_telefonate(request):
+    return render(request, 'gestione/telefonate.html')
+
+
+def api_telefonate(request):
+    action = request.GET.get('action') or request.POST.get('action', 'list')
+
+    if action == 'list':
+        telefonate = Telefonata.objects.select_related('effettuata_da').all()
+        data = []
+        for t in telefonate:
+            data.append({
+                'id': t.id,
+                'effettuataDa': t.effettuata_da_id,
+                'tipoContratto': t.effettuata_da.tipo if t.effettuata_da_id else None,
+                'data': t.data.strftime('%Y-%m-%d'),
+                'ora': t.ora.strftime('%H:%M:%S'),
+                'durata': t.durata,
+                'costo': float(t.costo) if t.costo is not None else None,
+            })
+        return JsonResponse({'success': True, 'data': data})
+
+    if action == 'get_tipo_contratto':
+        numero = request.GET.get('numero', '').strip()
+        if not numero:
+            return JsonResponse({'success': False, 'message': 'Numero non fornito.'})
+        try:
+            contratto = ContrattoTelefonico.objects.get(numero=numero)
+            return JsonResponse({'success': True, 'tipo': contratto.tipo})
+        except ContrattoTelefonico.DoesNotExist:
+            return JsonResponse({'success': False, 'message': 'Contratto non trovato.'})
+
+    if action == 'create':
+        return _crea_telefonata(request)
+
+    if action == 'update':
+        return _aggiorna_telefonata(request)
+
+    if action == 'delete':
+        return _elimina_telefonata(request)
+
+    return JsonResponse({'success': False, 'message': 'Azione non valida'}, status=400)
+
+
+def _crea_telefonata(request):
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Metodo non consentito. Usa POST.'}, status=405)
+
+    numero = (request.POST.get('effettuataDa') or '').strip()
+    data_str = request.POST.get('data')
+    ora_str = request.POST.get('ora')
+    durata_str = request.POST.get('durata')
+    costo_str = request.POST.get('costo')
+
+    if not numero or not data_str or not ora_str or not durata_str:
+        return JsonResponse({'success': False, 'message': 'Tutti i campi obbligatori devono essere compilati.'}, status=400)
+
+    try:
+        durata = int(durata_str)
+        if durata <= 0:
+            raise ValueError
+    except (TypeError, ValueError):
+        return JsonResponse({'success': False, 'message': 'La durata deve essere maggiore di 0.'}, status=400)
+
+    try:
+        with transaction.atomic():
+            # Come nel PHP originale: la SIM deve essere attiva per poter effettuare una chiamata
+            if not SIMAttiva.objects.filter(associata_a_id=numero).exists():
+                return JsonResponse({'success': False, 'message': 'Il numero inserito non ha SIM associate.'}, status=400)
+
+            try:
+                contratto = ContrattoTelefonico.objects.select_for_update().get(numero=numero)
+            except ContrattoTelefonico.DoesNotExist:
+                return JsonResponse(
+                    {'success': False, 'message': 'Il numero SIM inserito non corrisponde a un contratto valido.'},
+                    status=404
+                )
+
+            if contratto.tipo == 'consumo':
+                minuti_telefonata = -(-durata // 60)  # ceil(durata / 60)
+                if (contratto.minuti_residui or 0) < minuti_telefonata:
+                    return JsonResponse(
+                        {'success': False, 'message': 'Minuti insufficienti sul contratto a consumo per coprire la telefonata.'},
+                        status=409
+                    )
+                contratto.minuti_residui = (contratto.minuti_residui or 0) - minuti_telefonata
+                contratto.save(update_fields=['minuti_residui'])
+                costo_salvabile = None
+            else:
+                if costo_str in (None, ''):
+                    return JsonResponse({'success': False, 'message': 'Il costo è obbligatorio per i contratti ricarica.'}, status=400)
+                try:
+                    costo_salvabile = Decimal(costo_str)
+                except InvalidOperation:
+                    return JsonResponse({'success': False, 'message': 'Costo non valido.'}, status=400)
+
+                if (contratto.credito_residuo or Decimal('0')) < costo_salvabile:
+                    return JsonResponse(
+                        {'success': False, 'message': 'Credito residuo insufficiente sul contratto ricarica per coprire il costo della chiamata.'},
+                        status=409
+                    )
+                contratto.credito_residuo = (contratto.credito_residuo or Decimal('0')) - costo_salvabile
+                contratto.save(update_fields=['credito_residuo'])
+
+            nuova = Telefonata.objects.create(
+                effettuata_da=contratto,
+                data=data_str,
+                ora=ora_str,
+                durata=durata,
+                costo=costo_salvabile,
+            )
+
+            return JsonResponse({'success': True, 'id': nuova.id, 'tipoContratto': contratto.tipo})
+
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': f'Errore scrittura: {str(e)}'}, status=500)
+
+
+def _aggiorna_telefonata(request):
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Metodo non consentito. Usa POST.'}, status=405)
+
+    id_ = request.POST.get('id')
+    durata_str = request.POST.get('durata')
+    costo_str = request.POST.get('costo')
+
+    if not id_ or durata_str is None:
+        return JsonResponse({'success': False, 'message': 'Parametri mancanti per la modifica.'}, status=400)
+
+    try:
+        t = Telefonata.objects.select_related('effettuata_da').get(pk=id_)
+    except Telefonata.DoesNotExist:
+        return JsonResponse({'success': False, 'message': 'Telefonata non trovata.'}, status=404)
+
+    if not t.effettuata_da_id:
+        return JsonResponse(
+            {'success': False, 'message': 'Impossibile determinare il tipo di contratto per questa telefonata.'},
+            status=409
+        )
+    tipo_contratto = t.effettuata_da.tipo
+
+    try:
+        durata = int(durata_str)
+        if durata <= 0:
+            raise ValueError
+    except (TypeError, ValueError):
+        return JsonResponse({'success': False, 'message': 'Inserire un numero di minuti/secondi valido.'}, status=400)
+
+    if tipo_contratto == 'consumo':
+        costo_salvabile = None
+    else:
+        if costo_str in (None, ''):
+            return JsonResponse({'success': False, 'message': 'Il costo è obbligatorio per i contratti ricarica.'}, status=400)
+        try:
+            costo_salvabile = Decimal(costo_str)
+        except InvalidOperation:
+            return JsonResponse({'success': False, 'message': 'Costo non valido.'}, status=400)
+
+    # Nota: come nel progetto originale, la modifica NON ricalcola i residui del
+    # contratto (minuti/credito) — quelli vengono aggiornati solo in creazione/eliminazione.
+    t.durata = durata
+    t.costo = costo_salvabile
+    t.save(update_fields=['durata', 'costo'])
+
+    return JsonResponse({'success': True, 'message': 'Modifica effettuata con successo.'})
+
+
+def _elimina_telefonata(request):
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Metodo non consentito. Usa POST.'}, status=405)
+
+    id_ = request.POST.get('id')
+    if not id_:
+        return JsonResponse({'success': False, 'message': 'ID mancante.'}, status=400)
+
+    try:
+        with transaction.atomic():
+            try:
+                t = Telefonata.objects.select_related('effettuata_da').select_for_update().get(pk=id_)
+            except Telefonata.DoesNotExist:
+                return JsonResponse({'success': False, 'message': 'Telefonata non trovata o già eliminata.'}, status=404)
+
+            # Storno: se il contratto esiste ancora, restituiamo minuti o credito consumati
+            if t.effettuata_da_id:
+                contratto = ContrattoTelefonico.objects.select_for_update().get(pk=t.effettuata_da_id)
+                if contratto.tipo == 'consumo':
+                    minuti_da_stornare = -(-t.durata // 60)
+                    contratto.minuti_residui = (contratto.minuti_residui or 0) + minuti_da_stornare
+                    contratto.save(update_fields=['minuti_residui'])
+                else:
+                    credito_da_stornare = t.costo or Decimal('0')
+                    if credito_da_stornare > 0:
+                        contratto.credito_residuo = (contratto.credito_residuo or Decimal('0')) + credito_da_stornare
+                        contratto.save(update_fields=['credito_residuo'])
+
+            t.delete()
+            return JsonResponse({'success': True, 'message': 'Telefonata eliminata e contatori ripristinati correttamente.'})
+
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': f'Errore eliminazione e storno: {str(e)}'}, status=500)
+
+
+# ══════════════════════════════════════════════════════════════════════
+# PAGINA: SIM Attive
+# ══════════════════════════════════════════════════════════════════════
+
+def lista_sim_attive(request):
+    return render(request, 'gestione/sim_attive.html')
+
+
+def api_sim_attive(request):
+    action = request.GET.get('action', 'list')
+
+    if action == 'list':
+        sims = SIMAttiva.objects.select_related('associata_a').all()
+        data = [_serializza_sim_attiva(s) for s in sims]
+        return JsonResponse({'success': True, 'data': data})
+
+    if action == 'get':
+        codice = request.GET.get('codice', '').strip()
+        if not codice:
+            return JsonResponse({'success': False, 'message': 'Codice mancante'})
+        try:
+            s = SIMAttiva.objects.select_related('associata_a').get(codice=codice)
+        except SIMAttiva.DoesNotExist:
+            return JsonResponse({'success': False, 'message': 'SIM non trovata'})
+        return JsonResponse({'success': True, 'data': _serializza_sim_attiva(s)})
+
+    return JsonResponse({'success': False, 'message': 'Azione non valida'}, status=400)
+
+
+def _serializza_sim_attiva(s):
+    return {
+        'codice': s.codice,
+        'tipoSIM': s.tipo_sim,
+        'numero': s.associata_a_id,
+        'dataAttivazione': s.data_attivazione.strftime('%Y-%m-%d'),
+    }
