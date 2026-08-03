@@ -1,132 +1,13 @@
-{% extends 'base.html' %}
-{% load static %}
-
-{% block title %}Contratti Telefonici - SIM Salabim{% endblock %}
-
-{% block content %}
-<main class="layout-1">
-
-    <!-- COLONNA SINISTRA: SIDEBAR RICERCA -->
-    <aside class="sidebar-filtro">
-        <div class="sidebar-header-box">
-            <h3><i class="fa-solid fa-sliders"></i> RICERCA</h3>
-        </div>
-
-        <div class="filtro-group">
-            <label for="filtro-numero">NUMERO</label>
-            <input type="text" id="filtro-numero" placeholder="es. +39 333...">
-        </div>
-
-        <div class="filtro-group">
-            <label for="filtro-tipo">TIPO</label>
-            <select id="filtro-tipo">
-                <option value="">Tutti</option>
-                <option value="ricarica">Ricarica</option>
-                <option value="consumo">Consumo</option>
-            </select>
-        </div>
-
-        <div class="filtro-group-inline">
-            <div class="filtro-group-half">
-                <label for="filtro-dal">ATTIVAZIONE DAL</label>
-                <input type="date" id="filtro-dal">
-            </div>
-            <div class="filtro-group-half">
-                <label for="filtro-al">ATTIVAZIONE AL</label>
-                <input type="date" id="filtro-al">
-            </div>
-        </div>
-
-        <div class="filtro-actions">
-            <button id="btn-cerca" class="btn btn-primary btn-block">Cerca</button>
-            <button id="btn-azzera" class="btn btn-block btn-outline">Azzera</button>
-        </div>
-
-        <div class="dashed-line"></div>
-
-        <div class="sidebar-results-footer">
-            <div class="results-num">
-                <span class="label">Risultati</span>
-                <span class="count" id="contatore-risultati">0</span>
-            </div>
-        </div>
-
-    </aside>
-
-    <!-- COLONNA DESTRA: TABELLA CONTRATTI -->
-    <section class="contenuto-risultati">
-
-        <h2>Contratti Telefonici</h2>
-
-        <div class="table-wrap" style="margin-top: 20px;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>NUMERO</th>
-                        <th>DATA ATTIVAZIONE</th>
-                        <th>TIPO</th>
-                        <th>MINUTI RESIDUI</th>
-                        <th>CREDITO RESIDUO</th>
-                        <th>N° TELEFONATE</th>
-                        <th>SIM ATTIVA</th>
-                        <th>ATTIVA SIM</th>
-                        <th>DETTAGLIO</th>
-                    </tr>
-                </thead>
-                <tbody id="tabella-contratti-body">
-                    <tr>
-                        <td colspan="9" style="text-align: center; padding: 20px; color: #888;">
-                            Caricamento contratti in corso...
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-    </section>
-</main>
-
-<!-- MODAL PER L'ATTIVAZIONE DELLA SIM -->
-<div class="modal fade" id="modalAttivaSIM" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Attiva Nuova SIM</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form id="form-attiva-sim">
-                {% csrf_token %}
-                <div class="modal-body">
-                    <p>Stai attivando una SIM per il contratto numero: <strong id="modal-numero-display">-</strong></p>
-                    <input type="hidden" id="modal-numero-contratto" name="numeroContratto">
-
-                    <div class="mb-3">
-                        <label for="modal-tipo-sim" class="form-label">Tipo SIM Richiesto</label>
-                        <select class="form-select" id="modal-tipo-sim" name="tipoSIM" required>
-                            <option value="nano">Nano</option>
-                            <option value="micro">Micro</option>
-                            <option value="standard">Standard</option>
-                            <option value="eSIM">eSIM</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="modal-codice-sim" class="form-label">Codice SIM Specifico (Opzionale)</label>
-                        <input type="text" class="form-control" id="modal-codice-sim" name="codiceSIM" placeholder="Lascia vuoto per prima disponibile">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
-                    <button type="submit" class="btn btn-success">Conferma Attivazione</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+
+    const modalElement = document.getElementById('modalAttivaSIM');
+    if (modalElement) {
+        document.body.appendChild(modalElement);
+    }
 
     caricaContratti();
 
@@ -213,8 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         const num = this.getAttribute('data-numero');
                         document.getElementById('modal-numero-contratto').value = num;
                         document.getElementById('modal-numero-display').textContent = num;
-                        const modalEl = document.getElementById('modalAttivaSIM');
-                        const myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                        const myModal = new bootstrap.Modal(document.getElementById('modalAttivaSIM'));
                         myModal.show();
                     });
                 });
@@ -245,11 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .catch(() => alert("Errore di rete durante l'attivazione della SIM."));
     });
-
-    // Reset automatico del form alla chiusura della modale
-    document.getElementById('modalAttivaSIM').addEventListener('hidden.bs.modal', function () {
-        document.getElementById('form-attiva-sim').reset();
-    });
 });
 </script>
+<script src="{% static 'js/contratti.js' %}"></script>
 {% endblock %}
