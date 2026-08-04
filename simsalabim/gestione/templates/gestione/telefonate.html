@@ -81,96 +81,102 @@
     </section>
 </main>
 
-<!-- MODAL CREAZIONE -->
-<div id="modal-crea-overlay" class="modal-overlay" style="display: none;">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Registra Nuova Telefonata</h3>
-            <button type="button" id="crea-close-btn" class="modal-close">&times;</button>
+<!-- MODAL CREAZIONE (BOOTSTRAP 5) -->
+<div class="modal fade" id="modalCreaTelefonata" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Registra Nuova Telefonata</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="crea-form">
+                <div class="modal-body">
+                    <div id="crea-errors" class="msg-box msg-error" style="display: none;"></div>
+
+                    <div class="filtro-group" style="padding: 0; margin-bottom: 15px;">
+                        <label for="crea-effettuataDa">N° Contratto</label>
+                        <input type="text" id="crea-effettuataDa" required placeholder="es. 3605188442" autocomplete="off">
+                        <small id="crea-contratto-info" style="display:none; margin-top: 5px; font-weight: bold;"></small>
+                    </div>
+
+                    <div class="filtro-group-inline" style="margin-bottom: 15px;">
+                        <div class="filtro-group-half">
+                            <label for="crea-data">Data Chiamata</label>
+                            <input type="date" id="crea-data" required>
+                        </div>
+                        <div class="filtro-group-half">
+                            <label for="crea-ora">Ora</label>
+                            <input type="time" id="crea-ora" step="1" required>
+                        </div>
+                    </div>
+
+                    <div class="filtro-group">
+                        <label for="crea-durata">Durata (minuti)</label>
+                        <input type="number" id="crea-durata" required min="1" placeholder="es. 10 (Minuti)">
+                    </div>
+
+                    <div class="filtro-group" id="wrapper-crea-costo" style="padding: 0; margin-bottom: 5px;">
+                        <label for="crea-costo">Costo (€)</label>
+                        <input type="number" id="crea-costo" step="0.01" required min="0" placeholder="es. 1.50">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <button type="submit" id="crea-btn-salva" class="btn btn-primary">Salva</button>
+                </div>
+            </form>
         </div>
-        <form id="crea-form">
-            <div class="modal-body">
-                <div id="crea-errors" class="msg-box msg-error" style="display: none;"></div>
-
-                <div class="filtro-group" style="padding: 0; margin-bottom: 15px;">
-                    <label for="crea-effettuataDa">N° Contratto</label>
-                    <input type="text" id="crea-effettuataDa" required placeholder="es. 3605188442" autocomplete="off">
-                    <small id="crea-contratto-info" style="display:none; margin-top: 5px; font-weight: bold;"></small>
-                </div>
-
-                <div class="filtro-group-inline" style="margin-bottom: 15px;">
-                    <div class="filtro-group-half">
-                        <label for="crea-data">Data Chiamata</label>
-                        <input type="date" id="crea-data" required>
-                    </div>
-                    <div class="filtro-group-half">
-                        <label for="crea-ora">Ora</label>
-                        <input type="time" id="crea-ora" step="1" required>
-                    </div>
-                </div>
-
-                <div class="filtro-group">
-                    <label for="crea-durata">Durata (minuti)</label>
-                    <input type="number" id="crea-durata" required min="1" placeholder="es. 10 (Minuti)">
-                </div>
-
-                <div class="filtro-group" id="wrapper-crea-costo" style="padding: 0; margin-bottom: 5px;">
-                    <label for="crea-costo">Costo (€)</label>
-                    <input type="number" id="crea-costo" step="0.01" required min="0" placeholder="es. 1.50">
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" id="crea-btn-annulla" class="btn btn-outline">Annulla</button>
-                <button type="submit" id="crea-btn-salva" class="btn btn-primary">Salva</button>
-            </div>
-        </form>
     </div>
 </div>
 
-<!-- MODAL MODIFICA -->
-<div id="modal-modifica-overlay" class="modal-overlay" style="display: none;">
-    <div class="modal">
-        <div class="modal-header">
-            <h3>Modifica Telefonata</h3>
-            <button type="button" id="mod-close-btn" class="modal-close">&times;</button>
+<!-- MODAL MODIFICA (BOOTSTRAP 5) -->
+<div class="modal fade" id="modalModificaTelefonata" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Modifica Telefonata</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="mod-form">
+                <div class="modal-body">
+                    <div id="mod-errors" class="msg-box msg-error" style="display: none;"></div>
+                    <input type="hidden" id="mod-id">
+
+                    <div class="filtro-group" style="padding: 0; margin-bottom: 15px;">
+                        <label for="mod-durata">Durata (in Minuti)</label>
+                        <input type="number" id="mod-durata" required min="1">
+                    </div>
+
+                    <div class="filtro-group" id="wrapper-mod-costo" style="padding: 0; margin-bottom: 5px;">
+                        <label for="mod-costo">Costo (€)</label>
+                        <input type="number" id="mod-costo" step="0.01" required min="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <button type="submit" id="mod-btn-salva" class="btn btn-primary">Salva</button>
+                </div>
+            </form>
         </div>
-        <form id="mod-form">
-            <div class="modal-body">
-                <div id="mod-errors" class="msg-box msg-error" style="display: none;"></div>
-                <input type="hidden" id="mod-id">
-
-                <div class="filtro-group" style="padding: 0; margin-bottom: 15px;">
-                    <label for="mod-durata">Durata (in Minuti)</label>
-                    <input type="number" id="mod-durata" required min="1">
-                </div>
-
-                <div class="filtro-group" id="wrapper-mod-costo" style="padding: 0; margin-bottom: 5px;">
-                    <label for="mod-costo">Costo (€)</label>
-                    <input type="number" id="mod-costo" step="0.01" required min="0">
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" id="mod-btn-annulla" class="btn btn-outline">Annulla</button>
-                <button type="submit" id="mod-btn-salva" class="btn btn-primary">Salva</button>
-            </div>
-        </form>
     </div>
 </div>
 
-<!-- MODAL CONFERMA ELIMINAZIONE -->
-<div id="modal-elimina-overlay" class="modal-overlay" style="display: none;">
-    <div class="modal" style="max-width: 450px;">
-        <div class="modal-header">
-            <h3>Conferma Eliminazione</h3>
-            <button type="button" id="del-close-btn" class="modal-close">&times;</button>
-        </div>
-        <div class="modal-body">
-            <p>Sei sicuro di voler eliminare definitivamente questa telefonata?</p>
-            <p><strong id="del-label" style="color: var(--red);"></strong></p>
-        </div>
-        <div class="modal-footer">
-            <button type="button" id="del-btn-annulla" class="btn btn-outline">No, annulla</button>
-            <button type="button" id="del-btn-conferma" class="btn btn-primary">Sì, elimina</button>
+<!-- MODAL CONFERMA ELIMINAZIONE (BOOTSTRAP 5) -->
+<div class="modal fade" id="modalEliminaTelefonata" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 450px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Conferma Eliminazione</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Sei sicuro di voler eliminare definitivamente questa telefonata?</p>
+                <p><strong id="del-label" style="color: var(--red);"></strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, annulla</button>
+                <button type="button" id="del-btn-conferma" class="btn btn-primary">Sì, elimina</button>
+            </div>
         </div>
     </div>
 </div>

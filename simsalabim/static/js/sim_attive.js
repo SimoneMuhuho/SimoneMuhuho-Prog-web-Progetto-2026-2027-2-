@@ -1,13 +1,3 @@
-/**
- * static/js/sim_attive.js
- * Adattato dal vecchio JavaScript/sim_attive.js del progetto PHP.
- * Cambiamenti rispetto all'originale:
- *   - API punta a /api/sim-attive/ (solo list/get) invece di PHP/sim_attive/api_sim_attive.php
- *   - La disattivazione NON e' più un'azione locale (action=deactivate) ma riusa
- *     l'endpoint /api/contratti/disattiva/ già implementato per la pagina Contratti,
- *     cosi' la logica di spostamento SIMAttiva -> SIMDisattiva resta in un solo posto.
- *   - Aggiunta gestione del token CSRF di Django per la POST di disattivazione.
- */
 $(function () {
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -18,7 +8,11 @@ $(function () {
     const API = '/api/sim-attive/';
     const DEACTIVATE_URL = '/api/contratti/disattiva/';
 
-    /* CSRF DI DJANGO — richiesto per la POST di disattivazione */
+    // Elementi DOM per le modali Bootstrap
+    const modalDettaglioEl = document.getElementById('modalDettaglioSIM');
+    const modalDisattivaEl = document.getElementById('modalDisattivaSIM');
+
+    /* CSRF DI DJANGO */
     function getCookie(name) {
         let cookieValue = null;
         if (document.cookie && document.cookie !== '') {
@@ -168,29 +162,9 @@ $(function () {
         applicaFiltri(_tutteLeSIM);
     });
 
-    /* MODAL DETTAGLIO  –  apertura / chiusura */
+    /* MODAL DETTAGLIO SIM (BOOTSTRAP 5) */
 
     function apriDettaglio(codice) {
-        $('#modal-title').text('Dettaglio SIM Attiva');
-        $('#d-codice, #d-numero, #d-tipo-sim, #d-data').text('—');
-        $('#modal-overlay').fadeIn(150);
-        caricaDettaglioSIM(codice);
-    }
-
-    function chiudiModal() {
-        $('#modal-overlay').fadeOut(150);
-    }
-
-    $('#tbl-body').on('click', '.btn-dettaglio', function () {
-        apriDettaglio($(this).data('codice'));
-    });
-
-    $('#modal-close-btn, #btn-chiudi').on('click', chiudiModal);
-    $('#modal-overlay').on('click', function (e) {
-        if ($(e.target).is('#modal-overlay')) chiudiModal();
-    });
-
-    function caricaDettaglioSIM(codice) {
         $.ajax({
             url: API,
             method: 'GET',
@@ -199,7 +173,6 @@ $(function () {
             success: function (r) {
                 if (!r.success) {
                     showErr('Impossibile caricare il dettaglio: ' + r.message);
-                    chiudiModal();
                     return;
                 }
                 const d = r.data;
@@ -208,15 +181,22 @@ $(function () {
                 $('#d-numero').text(d.numero);
                 $('#d-tipo-sim').html(badgeSIM(d.tipoSIM));
                 $('#d-data').text(fmtData(d.dataAttivazione));
+
+                // Apertura tramite API nativa Bootstrap 5
+                const myModal = bootstrap.Modal.getOrCreateInstance(modalDettaglioEl);
+                myModal.show();
             },
             error: function () {
                 showErr('Errore di rete nel caricamento del dettaglio.');
-                chiudiModal();
             }
         });
     }
 
-    /* MODAL DISATTIVAZIONE SIM */
+    $('#tbl-body').on('click', '.btn-dettaglio', function () {
+        apriDettaglio($(this).data('codice'));
+    });
+
+    /* MODAL DISATTIVAZIONE SIM (BOOTSTRAP 5) */
 
     function apriDisattivazione(codice, tipoSIM, numero, dataAttivazione) {
         $('#dis-codice-display').text(codice);
@@ -231,12 +211,15 @@ $(function () {
         $('#dis-data').attr('min', dataAttivazione);
         $('#dis-errors').hide().text('');
 
-        $('#modal-disattiva-overlay').fadeIn(150);
-        $('#dis-data').trigger('focus');
+        const modalDisattiva = bootstrap.Modal.getOrCreateInstance(modalDisattivaEl);
+        modalDisattiva.show();
     }
 
     function chiudiDisattivazione() {
-        $('#modal-disattiva-overlay').fadeOut(150);
+        const modalDisattiva = bootstrap.Modal.getInstance(modalDisattivaEl);
+        if (modalDisattiva) {
+            modalDisattiva.hide();
+        }
     }
 
     $('#tbl-body').on('click', '.btn-disattiva', function () {
@@ -248,12 +231,7 @@ $(function () {
         );
     });
 
-    $('#dis-close-btn, #dis-btn-annulla').on('click', chiudiDisattivazione);
-    $('#modal-disattiva-overlay').on('click', function (e) {
-        if ($(e.target).is('#modal-disattiva-overlay')) chiudiDisattivazione();
-    });
-
-    // Submit: invio dati disattivazione al server (endpoint condiviso con la pagina Contratti)
+    // Submit form disattivazione
     $('#dis-form').on('submit', function (e) {
         e.preventDefault();
 
@@ -299,12 +277,4 @@ $(function () {
         });
     });
 
-    /* TASTO ESCAPE  –  chiude qualsiasi modal aperta */
-
-    $(document).on('keydown', function (e) {
-        if (e.key !== 'Escape') return;
-        if ($('#modal-overlay').is(':visible'))           chiudiModal();
-        if ($('#modal-disattiva-overlay').is(':visible')) chiudiDisattivazione();
-    });
-
-}); // fine $(function)
+});

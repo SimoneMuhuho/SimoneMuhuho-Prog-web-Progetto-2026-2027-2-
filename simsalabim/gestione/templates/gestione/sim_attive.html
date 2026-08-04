@@ -77,66 +77,67 @@
         </div>
     </section>
 
-    <!-- MODAL DETTAGLIO -->
-    <div id="modal-overlay" class="modal-overlay" style="display:none;">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-            <div class="modal-header">
-                <h3 id="modal-title">Dettaglio SIM Attiva</h3>
-                <button class="modal-close" id="modal-close-btn" aria-label="Chiudi">&times;</button>
-            </div>
-            <div class="modal-body">
-                <section class="detail-section">
-                    <h4>Dati SIM</h4>
+    <!-- MODAL DETTAGLIO SIM ATTIVA (STILE BOOTSTRAP 5) -->
+    <div class="modal fade" id="modalDettaglioSIM" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-title">Dettaglio SIM Attiva</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
                     <dl class="detail-grid">
                         <dt>Codice SIM</dt>       <dd id="d-codice">—</dd>
                         <dt>N° Contratto</dt>      <dd id="d-numero">—</dd>
                         <dt>Tipo SIM</dt>          <dd id="d-tipo-sim">—</dd>
                         <dt>Data Attivazione</dt>  <dd id="d-data">—</dd>
                     </dl>
-                </section>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-outline" id="btn-chiudi">Chiudi</button>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL DISATTIVAZIONE -->
-    <div id="modal-disattiva-overlay" class="modal-overlay" style="display:none;">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dis-modal-title">
-            <div class="modal-header">
-                <h3 id="dis-modal-title">Disattiva SIM</h3>
-                <button class="modal-close" id="dis-close-btn" aria-label="Chiudi">&times;</button>
+    <!-- MODAL DISATTIVAZIONE SIM (STILE BOOTSTRAP 5) -->
+    <div class="modal fade" id="modalDisattivaSIM" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dis-modal-title">Disattiva SIM</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="dis-form">
+                    <div class="modal-body">
+                        <div id="dis-errors" class="msg-box msg-error" style="display:none;"></div>
+
+                        <section class="detail-section">
+                            <h4>SIM da disattivare</h4>
+                            <dl class="detail-grid">
+                                <dt>Codice SIM</dt>      <dd id="dis-codice-display">—</dd>
+                                <dt>Tipo SIM</dt>         <dd id="dis-tipo-display">—</dd>
+                                <dt>N° Contratto</dt>     <dd id="dis-numero-display">—</dd>
+                                <dt>Attiva dal</dt>       <dd id="dis-att-display">—</dd>
+                            </dl>
+                        </section>
+
+                        <section class="detail-section" style="margin-bottom:0;">
+                            <h4>Data di disattivazione</h4>
+                            <input type="hidden" id="dis-codice">
+                            <input type="hidden" id="dis-data-attivazione">
+                            <div class="filtro-group" style="padding:0; margin-bottom:0;">
+                                <label for="dis-data">Data di Disattivazione *</label>
+                                <input type="date" id="dis-data" required>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                        <button type="submit" id="dis-btn-conferma" class="btn btn-primary">Conferma Disattivazione</button>
+                    </div>
+                </form>
             </div>
-            <form id="dis-form">
-                <div class="modal-body">
-                    <div id="dis-errors" class="msg-box msg-error" style="display:none;"></div>
-
-                    <section class="detail-section">
-                        <h4>SIM da disattivare</h4>
-                        <dl class="detail-grid">
-                            <dt>Codice SIM</dt>      <dd id="dis-codice-display">—</dd>
-                            <dt>Tipo SIM</dt>         <dd id="dis-tipo-display">—</dd>
-                            <dt>N° Contratto</dt>     <dd id="dis-numero-display">—</dd>
-                            <dt>Attiva dal</dt>       <dd id="dis-att-display">—</dd>
-                        </dl>
-                    </section>
-
-                    <section class="detail-section" style="margin-bottom:0;">
-                        <h4>Data di disattivazione</h4>
-                        <input type="hidden" id="dis-codice">
-                        <input type="hidden" id="dis-data-attivazione">
-                        <div class="filtro-group" style="padding:0; margin-bottom:0;">
-                            <label for="dis-data">Data di Disattivazione *</label>
-                            <input type="date" id="dis-data" required>
-                        </div>
-                    </section>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" id="dis-btn-annulla" class="btn btn-outline">Annulla</button>
-                    <button type="submit" id="dis-btn-conferma" class="btn btn-primary">Conferma Disattivazione</button>
-                </div>
-            </form>
         </div>
     </div>
 

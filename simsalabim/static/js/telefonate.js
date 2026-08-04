@@ -1,19 +1,14 @@
-/**
- * static/js/telefonate.js
- * Adattato dal vecchio JavaScript/telefonate.js del progetto PHP.
- * Cambiamenti rispetto all'originale:
- *   - API punta all'endpoint Django /api/telefonate/ invece di PHP/telefonate/api_telefonate.php
- *   - Aggiunta gestione del token CSRF di Django per le richieste POST (create/update/delete)
- *   - Struttura JSON di risposta e nomi dei campi (effettuataDa, tipoContratto, durata, costo)
- *     sono rimasti identici, quindi tutta la logica di filtro/rendering è invariata.
- */
 $(function () {
 
     const API = '/api/telefonate/';
 
-    /* ══════════════════════════════════════════════════════════════════════
-       CSRF DI DJANGO — richiesto per ogni POST (create/update/delete)
-    ═════════════════════════════════════════════════════════════════════ */
+    /* Elementi DOM delle Modali Bootstrap */
+    const modalCreaEl = document.getElementById('modalCreaTelefonata');
+    const modalModificaEl = document.getElementById('modalModificaTelefonata');
+    const modalEliminaEl = document.getElementById('modalEliminaTelefonata');
+
+    /* CSRF DI DJANGO*/
+
     function getCookie(name) {
         let cookieValue = null;
         if (document.cookie && document.cookie !== '') {
@@ -37,9 +32,8 @@ $(function () {
         }
     });
 
-    /* ══════════════════════════════════════════════════════════════════════
-       UTILITY DI FORMATTAZIONE
-    ═════════════════════════════════════════════════════════════════════ */
+    /* UTILITY DI FORMATTAZIONE*/
+
     function fmtData(iso) {
         if (!iso) return '—';
         const p = iso.split('-');
@@ -82,9 +76,7 @@ $(function () {
         window._msgTimer = setTimeout(() => $('#msg-box').slideUp(200), 3000);
     }
 
-    /* ══════════════════════════════════════════════════════════════════════
-       CARICAMENTO TABELLA E FILTRI
-    ═════════════════════════════════════════════════════════════════════ */
+    /* CARICAMENTO TABELLA E FILTRI*/
     let _tutteLeTelefonate = [];
 
     function caricaERicorda() {
@@ -149,9 +141,8 @@ $(function () {
         applicaFiltri(_tutteLeTelefonate);
     });
 
-    /* ══════════════════════════════════════════════════════════════════════
-       MODAL CREAZIONE
-    ═════════════════════════════════════════════════════════════════════ */
+    /*MODAL CREAZIONE (BOOTSTRAP 5)*/
+
     let _tipoContrattoRilevato = null;
 
     $('#btn-apri-crea').on('click', function () {
@@ -163,12 +154,15 @@ $(function () {
         $('#wrapper-crea-costo').show();
         $('#crea-costo').prop('required', true);
         _tipoContrattoRilevato = null;
-        $('#modal-crea-overlay').fadeIn(150);
-        $('#crea-effettuataDa').trigger('focus');
+
+        const modalCrea = bootstrap.Modal.getOrCreateInstance(modalCreaEl);
+        modalCrea.show();
     });
 
-    function chiudiCrea() { $('#modal-crea-overlay').fadeOut(150); }
-    $('#crea-close-btn, #crea-btn-annulla').on('click', chiudiCrea);
+    function chiudiCrea() {
+        const modalCrea = bootstrap.Modal.getInstance(modalCreaEl);
+        if (modalCrea) modalCrea.hide();
+    }
 
     // Controllo asincrono puramente visivo durante la digitazione
     $('#crea-effettuataDa').on('blur change input', function () {
@@ -259,6 +253,7 @@ $(function () {
                 });
 
                 applicaFiltri(_tutteLeTelefonate);
+                showOk('Telefonata registrata con successo.');
             },
             error: function (xhr) {
                 $('#crea-btn-salva').prop('disabled', false).text('Salva');
@@ -270,9 +265,8 @@ $(function () {
         });
     });
 
-    /* ══════════════════════════════════════════════════════════════════════
-       MODAL MODIFICA
-    ═════════════════════════════════════════════════════════════════════ */
+    /* MODAL MODIFICA (BOOTSTRAP 5) */
+
     function apriModifica(id, durataSecondi, costo, tipoContratto) {
         $('#mod-id').val(id);
         const minutiInteri = Math.floor(parseInt(durataSecondi, 10) / 60) || 1;
@@ -286,8 +280,14 @@ $(function () {
             $('#mod-costo').val(parseFloat(costo).toFixed(2)).prop('required', true);
         }
         $('#mod-errors').hide().text('');
-        $('#modal-modifica-overlay').fadeIn(150);
-        $('#mod-durata').trigger('focus');
+
+        const modalModifica = bootstrap.Modal.getOrCreateInstance(modalModificaEl);
+        modalModifica.show();
+    }
+
+    function chiudiModifica() {
+        const modalModifica = bootstrap.Modal.getInstance(modalModificaEl);
+        if (modalModifica) modalModifica.hide();
     }
 
     $('#tbl-body').on('click', '.btn-modifica', function () {
@@ -295,9 +295,6 @@ $(function () {
         const record = _tutteLeTelefonate.find(t => String(t.id) === String(idSelezionato));
         if (record) apriModifica(record.id, record.durata, record.costo, record.tipoContratto);
     });
-
-    function chiudiModifica() { $('#modal-modifica-overlay').fadeOut(150); }
-    $('#mod-close-btn, #mod-btn-annulla').on('click', chiudiModifica);
 
     $('#mod-form').on('submit', function (e) {
         e.preventDefault();
@@ -343,6 +340,7 @@ $(function () {
                     record.costo = costoInviato;
                 }
                 applicaFiltri(_tutteLeTelefonate);
+                showOk('Telefonata aggiornata con successo.');
             },
             error: function (xhr) {
                 $('#mod-btn-salva').prop('disabled', false).text('Salva');
@@ -352,19 +350,23 @@ $(function () {
         });
     });
 
-    /* ══════════════════════════════════════════════════════════════════════
-       MODAL CONFERMA ELIMINAZIONE
-    ═════════════════════════════════════════════════════════════════════ */
+    /*MODAL CONFERMA ELIMINAZIONE (BOOTSTRAP 5)*/
+    
     let _idDaEliminare = null;
 
     $('#tbl-body').on('click', '.btn-elimina', function () {
         _idDaEliminare = $(this).data('id');
         $('#del-label').text($(this).data('label'));
-        $('#modal-elimina-overlay').fadeIn(150);
+
+        const modalElimina = bootstrap.Modal.getOrCreateInstance(modalEliminaEl);
+        modalElimina.show();
     });
 
-    function chiudiConfermaElimina() { $('#modal-elimina-overlay').fadeOut(150); _idDaEliminare = null; }
-    $('#del-close-btn, #del-btn-annulla').on('click', chiudiConfermaElimina);
+    function chiudiConfermaElimina() {
+        const modalElimina = bootstrap.Modal.getInstance(modalEliminaEl);
+        if (modalElimina) modalElimina.hide();
+        _idDaEliminare = null;
+    }
 
     $('#del-btn-conferma').on('click', function () {
         if (!_idDaEliminare) return;
@@ -396,10 +398,4 @@ $(function () {
         });
     });
 
-    $(document).on('keydown', function (e) {
-        if (e.key !== 'Escape') return;
-        chiudiCrea();
-        chiudiModifica();
-        chiudiConfermaElimina();
-    });
 });
