@@ -39,7 +39,7 @@
                         <div class="dropdown-content">
                             
                             <a class="nav-link {% if request.resolver_match.url_name == 'sim_attive' %}active{% endif %}" href="{% url 'sim_attive' %}">Attive</a>
-                            <a class="nav-link {% if request.resolver_match.url_name == 'sim_disattivate' %}active{% endif %}" href="{% url 'sim_disattivate' %}">Disattivate</a>
+                            <a class="nav-link {% if request.resolver_match.url_name == 'sim_disattivate' %}active{% endif %}" href="{% url 'sim_disattivate' %}">SIM Disattivate</a>
                             <a class="nav-link {% if request.resolver_match.url_name == 'sim_non_attive' %}active{% endif %}" href="{% url 'sim_non_attive' %}">Non Attive</a>
                         </div>
                     </div>

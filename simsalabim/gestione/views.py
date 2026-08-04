@@ -10,93 +10,47 @@ from .models import (
     ContrattoTelefonico, Telefonata, SIMAttiva, SIMDisattiva, SIMNonAttiva,
 )
 
+
+# ══════════════════════════════════════════════════════════════════════
 # PAGINA: Dashboard
+# ══════════════════════════════════════════════════════════════════════
 
 def dashboard(request):
-    """Renderizza la pagina Dashboard con tutti i dati pre-calcolati."""
-    # Conteggi generali dei pannelli
     totale_contratti = ContrattoTelefonico.objects.count()
-    sim_attive = SIMAttiva.objects.count()
-    sim_non_attive = SIMNonAttiva.objects.count()
-    sim_disattive = SIMDisattiva.objects.count()
-
-    # Dati numerici Ricarica vs Consumo
     num_ricarica = ContrattoTelefonico.objects.filter(tipo='ricarica').count()
     num_consumo = ContrattoTelefonico.objects.filter(tipo='consumo').count()
 
-    # Calcolo percentuali
     if totale_contratti > 0:
-        perc_ricarica = round((num_ricarica / totale_contratti) * 100)
-        perc_consumo = round((num_consumo / totale_contratti) * 100)
+        perc_ricarica = round(num_ricarica / totale_contratti * 100)
+        # perc_consumo = 100 - perc_ricarica, cosi' la barra fa sempre esattamente 100%
+        # invece di sommare due arrotondamenti indipendenti (che a volte danno 99% o 101%)
+        perc_consumo = 100 - perc_ricarica
     else:
         perc_ricarica = 0
         perc_consumo = 0
 
     stats_dashboard = {
         'totale_contratti': totale_contratti,
-        'sim_attive': sim_attive,
-        'sim_non_attive': sim_non_attive,
-        'sim_disattive': sim_disattive,
         'num_ricarica': num_ricarica,
         'num_consumo': num_consumo,
         'perc_ricarica': perc_ricarica,
         'perc_consumo': perc_consumo,
-    }
-
-    # Ultime 5 chiamate effettuate
-    ultime_chiamate = Telefonata.objects.select_related('effettuata_da').order_by('-data', '-ora')[:5]
-
-    context = {
-        'stats_dashboard': stats_dashboard,
-        'ultime_chiamate': ultime_chiamate,
-    }
-
-    return render(request, 'gestione/dashboard.html', context)
-
-
-def api_dashboard(request):
-    """Endpoint API per recuperare i dati della Dashboard via JSON."""
-    totale_contratti = ContrattoTelefonico.objects.count()
-    num_ricarica = ContrattoTelefonico.objects.filter(tipo='ricarica').count()
-    num_consumo = ContrattoTelefonico.objects.filter(tipo='consumo').count()
-
-    if totale_contratti > 0:
-        perc_ricarica = round((num_ricarica / totale_contratti) * 100)
-        perc_consumo = round((num_consumo / totale_contratti) * 100)
-    else:
-        perc_ricarica = 0
-        perc_consumo = 0
-
-    stats = {
-        'totale_contratti': totale_contratti,
         'sim_attive': SIMAttiva.objects.count(),
         'sim_non_attive': SIMNonAttiva.objects.count(),
         'sim_disattive': SIMDisattiva.objects.count(),
-        'num_ricarica': num_ricarica,
-        'num_consumo': num_consumo,
-        'perc_ricarica': perc_ricarica,
-        'perc_consumo': perc_consumo,
     }
 
-    ultime_chiamate_qs = Telefonata.objects.select_related('effettuata_da').order_by('-data', '-ora')[:5]
-    ultime_chiamate = []
-    for t in ultime_chiamate_qs:
-        ultime_chiamate.append({
-            'effettuataDa': t.effettuata_da_id,
-            'durata': t.durata,
-            'costo': float(t.costo) if t.costo is not None else 0.0,
-            'data': t.data.strftime('%Y-%m-%d'),
-            'ora': t.ora.strftime('%H:%M:%S'),
-        })
+    ultime_chiamate = Telefonata.objects.select_related('effettuata_da').order_by('-data', '-ora')[:10]
 
-    return JsonResponse({
-        'success': True,
-        'stats': stats,
-        'ultime_chiamate': ultime_chiamate
+    return render(request, 'gestione/dashboard.html', {
+        'stats_dashboard': stats_dashboard,
+        'ultime_chiamate': ultime_chiamate,
     })
 
 
+# ══════════════════════════════════════════════════════════════════════
 # PAGINA: Contratti Telefonici
+# ══════════════════════════════════════════════════════════════════════
 
 def lista_contratti(request):
     return render(request, 'gestione/contratti.html')
@@ -228,7 +182,9 @@ def disattiva_sim(request):
         return JsonResponse({'success': False, 'message': f'Errore di sistema: {str(e)}'}, status=500)
 
 
+# ══════════════════════════════════════════════════════════════════════
 # PAGINA: SIM Disattivate
+# ══════════════════════════════════════════════════════════════════════
 
 def lista_sim_disattivate(request):
     return render(request, 'gestione/sim_disattivate.html')
@@ -273,7 +229,9 @@ def _serializza_sim_disattiva(s):
     }
 
 
+# ══════════════════════════════════════════════════════════════════════
 # PAGINA: SIM Non Attive (Magazzino)
+# ══════════════════════════════════════════════════════════════════════
 
 def lista_sim_non_attive(request):
     return render(request, 'gestione/sim_non_attive.html')
@@ -305,7 +263,9 @@ def api_sim_non_attive(request):
     return JsonResponse({'success': False, 'message': 'Azione non valida'}, status=400)
 
 
+# ══════════════════════════════════════════════════════════════════════
 # PAGINA: Telefonate
+# ══════════════════════════════════════════════════════════════════════
 
 def lista_telefonate(request):
     return render(request, 'gestione/telefonate.html')
@@ -509,7 +469,9 @@ def _elimina_telefonata(request):
         return JsonResponse({'success': False, 'message': f'Errore eliminazione e storno: {str(e)}'}, status=500)
 
 
+# ══════════════════════════════════════════════════════════════════════
 # PAGINA: SIM Attive
+# ══════════════════════════════════════════════════════════════════════
 
 def lista_sim_attive(request):
     return render(request, 'gestione/sim_attive.html')

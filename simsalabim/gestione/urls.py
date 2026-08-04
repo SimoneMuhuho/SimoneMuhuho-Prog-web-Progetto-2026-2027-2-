@@ -3,12 +3,11 @@ from . import views
 
 urlpatterns = [
     # Pagine
+    path('', views.dashboard, name='dashboard'),
     path('contratti/', views.lista_contratti, name='contratti'),
     path('sim-disattivate/', views.lista_sim_disattivate, name='sim_disattivate'),
-    path('dashboard/', views.dashboard, name='dashboard'),
 
     # API - Contratti
-    path('api/dashboard/', views.api_dashboard, name='api_dashboard'),
     path('api/contratti/', views.api_contratti, name='api_contratti'),
     path('api/contratti/attiva/', views.attiva_sim, name='attiva_sim'),
     path('api/contratti/disattiva/', views.disattiva_sim, name='disattiva_sim'),
