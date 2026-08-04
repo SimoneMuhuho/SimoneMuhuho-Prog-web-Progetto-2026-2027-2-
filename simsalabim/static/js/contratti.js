@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const URL_API_CONTRATTI = '/api/contratti/'; 
     const URL_ATTIVA_SIM = '/api/contratti/attiva/';
     const URL_SIM_DISATTIVATE = '/sim-disattivate/';
+    const URL_SIM_ATTIVA = '/sim-attive/'; // <-- AGGIUNTO URL SIM ATTIVE
 
     // Riferimenti agli elementi DOM originali
     const filtroNumero = document.getElementById('filtro-numero');
@@ -21,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Controlla query string (?numero=...)
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('numero')) {
+    if (urlParams.has('numero') && filtroNumero) {
         filtroNumero.value = urlParams.get('numero');
     }
 
@@ -29,24 +30,29 @@ document.addEventListener('DOMContentLoaded', function() {
     caricaContratti();
 
     /* ----- GESTIONE EVENTI SIDEBAR ----- */
-    btnCerca.addEventListener('click', applicaFiltri);
+    if (btnCerca) btnCerca.addEventListener('click', applicaFiltri);
 
     [filtroNumero, filtroTipo, filtroDal, filtroAl].forEach(input => {
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') applicaFiltri();
-        });
+        if (input) {
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') applicaFiltri();
+            });
+        }
     });
 
-    btnAzzera.addEventListener('click', function() {
-        filtroNumero.value = '';
-        filtroTipo.value = '';
-        filtroDal.value = '';
-        filtroAl.value = '';
-        applicaFiltri();
-    });
+    if (btnAzzera) {
+        btnAzzera.addEventListener('click', function() {
+            if (filtroNumero) filtroNumero.value = '';
+            if (filtroTipo) filtroTipo.value = '';
+            if (filtroDal) filtroDal.value = '';
+            if (filtroAl) filtroAl.value = '';
+            applicaFiltri();
+        });
+    }
 
     /* ----- CARICAMENTO E FILTRI ----- */
     function caricaContratti() {
+        if (!tbody) return;
         tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 30px; color: #888;">Caricamento contratti in corso...</td></tr>`;
         
         fetch(`${URL_API_CONTRATTI}?action=list`)
@@ -65,10 +71,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function applicaFiltri() {
-        const numero = filtroNumero.value.trim().toLowerCase();
-        const tipo = filtroTipo.value;
-        const dal = filtroDal.value;
-        const al = filtroAl.value;
+        if (!tbody) return;
+        const numero = filtroNumero ? filtroNumero.value.trim().toLowerCase() : '';
+        const tipo = filtroTipo ? filtroTipo.value : '';
+        const dal = filtroDal ? filtroDal.value : '';
+        const al = filtroAl ? filtroAl.value : '';
 
         let contrattiFiltrati = [..._tuttiIContratti];
 
@@ -77,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (dal) contrattiFiltrati = contrattiFiltrati.filter(c => c.dataAttivazione >= dal);
         if (al) contrattiFiltrati = contrattiFiltrati.filter(c => c.dataAttivazione <= al);
 
-        contatoreRisultati.textContent = contrattiFiltrati.length;
+        if (contatoreRisultati) contatoreRisultati.textContent = contrattiFiltrati.length;
         renderTabella(contrattiFiltrati);
     }
 
@@ -102,7 +109,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             let simBadge;
             if (c.simAttiva) {
-                simBadge = `<span class="link-sim-attiva">${c.simAttiva}</span>`;
+                // MODIFICA FONDAMENTALE: Genera il link <a> che passa ?codice=<CODICE_SIM>
+                simBadge = `<a href="${URL_SIM_ATTIVA}?codice=${encodeURIComponent(c.simAttiva)}" class="link-sim-attiva">${c.simAttiva}</a>`;
             } else if (parseInt(c.numDisattive) > 0) {
                 simBadge = `<a href="${URL_SIM_DISATTIVATE}?contratto=${encodeURIComponent(c.numero)}" class="link-sim-disattivata">Sim Disattivate</a>`;
             } else {
@@ -132,46 +140,56 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function agganciaEventiDinamici() {
-        // Modal Attivazione SIM
         document.querySelectorAll('.btn-attiva-trigger').forEach(btn => {
             btn.addEventListener('click', function() {
                 const num = this.getAttribute('data-numero');
-                document.getElementById('modal-numero-contratto').value = num;
-                document.getElementById('modal-numero-display').textContent = num;
+                const modalNumInput = document.getElementById('modal-numero-contratto');
+                const modalNumDisplay = document.getElementById('modal-numero-display');
                 
-                const myModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAttivaSIM'));
-                myModal.show();
+                if (modalNumInput) modalNumInput.value = num;
+                if (modalNumDisplay) modalNumDisplay.textContent = num;
+                
+                const modalEl = document.getElementById('modalAttivaSIM');
+                if (modalEl && typeof bootstrap !== 'undefined') {
+                    const myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                    myModal.show();
+                }
             });
         });
     }
 
     /* ----- SUBMIT ATTIVAZIONE SIM ----- */
-    formAttivaSim.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const formData = new FormData(this);
-        const numeroContratto = document.getElementById('modal-numero-contratto').value;
+    if (formAttivaSim) {
+        formAttivaSim.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const modalNumInput = document.getElementById('modal-numero-contratto');
+            const numeroContratto = modalNumInput ? modalNumInput.value : '';
 
-        fetch(URL_ATTIVA_SIM, {
-            method: 'POST',
-            body: formData,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                const modalEl = document.getElementById('modalAttivaSIM');
-                const instance = bootstrap.Modal.getInstance(modalEl);
-                if (instance) instance.hide();
+            fetch(URL_ATTIVA_SIM, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const modalEl = document.getElementById('modalAttivaSIM');
+                    if (modalEl && typeof bootstrap !== 'undefined') {
+                        const instance = bootstrap.Modal.getInstance(modalEl);
+                        if (instance) instance.hide();
+                    }
 
-                const contratto = _tuttiIContratti.find(c => c.numero === numeroContratto);
-                if (contratto) {
-                    contratto.simAttiva = data.codice || 'ATTIVA';
+                    const contratto = _tuttiIContratti.find(c => c.numero === numeroContratto);
+                    if (contratto) {
+                        contratto.simAttiva = data.codice || 'ATTIVA';
+                    }
+                    applicaFiltri();
+                } else {
+                    alert("Errore: " + data.message);
                 }
-                applicaFiltri();
-            } else {
-                alert("Errore: " + data.message);
-            }
-        })
-        .catch(() => alert("Errore di rete durante l'attivazione della SIM."));
-    });
+            })
+            .catch(() => alert("Errore di rete durante l'attivazione della SIM."));
+        });
+    }
 });
