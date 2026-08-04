@@ -747,8 +747,8 @@ main.layout-1 {
     line-height: 24px;
 }
 
-.progress-segment.ricarica { background-color: var(--green); }
-.progress-segment.consumo { background-color: var(--blue); }
+.progress-ricarica { background-color: var(--green); }
+.progress-consumo { background-color: var(--blue); }
 
 .progress-legend {
     display: flex;
