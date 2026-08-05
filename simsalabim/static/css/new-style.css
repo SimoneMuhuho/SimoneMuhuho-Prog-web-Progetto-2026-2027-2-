@@ -10,8 +10,12 @@
     --pastel-green: #d7f6e2;
     --dark-green: #50bf68;
     --green: #68de7c;
+    --ricarica: #35d0ca;
+    --ricarica-light: #cef8f6;
     --pastel-blue: #d3e9ef;
     --blue: #6ab6fd;
+    --consumo: #fb7baa;
+    --consumo-light: #fadce7;
     --pastel-red: #f4e0d9;
     --pastel-yellow: #fff5e1;
     --yellow: #fbbf24;
@@ -747,8 +751,8 @@ main.layout-1 {
     line-height: 24px;
 }
 
-.progress-segment.ricarica { background-color: var(--green); }
-.progress-segment.consumo { background-color: var(--blue); }
+.progress-segment.ricarica { background-color: var(--ricarica); }
+.progress-segment.consumo { background-color: var(--consumo); }
 
 .progress-legend {
     display: flex;
@@ -1228,3 +1232,22 @@ tr:nth-child(even) {
     scrollbar-color: rgba(103, 123, 138, 0.2) transparent;
 }
 
+.badge {
+    display: inline-block;
+    padding: 6px 12px 7px;
+    font-size: 15px;
+    font-weight: 500;
+    padding-bottom: 7px;
+    color: var(--white);
+    border-radius: 20px;
+}
+
+.badge-ricarica {
+    background-color: var(--ricarica-light);
+    color: var(--ricarica);
+}
+
+.badge-consumo {
+    background-color: var(--consumo-light);
+    color: var(--consumo);
+}
