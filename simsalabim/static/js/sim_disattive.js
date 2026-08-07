@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
     /* ----- CONFIGURAZIONE URL DI DJANGO ----- */
     const URL_API_SIM_DISATTIVATE = '/api/sim-disattivate/';
 
-    // Riferimenti agli elementi DOM (ID originali del tuo HTML)
+    // Riferimenti agli elementi DOM
     const filtroCodice = document.getElementById('filtro-codice');
     const filtroContratto = document.getElementById('filtro-contratto');
     const filtroTipoSim = document.getElementById('filtro-tipo-sim');
@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Precompila il filtro contratto se presente nella query string
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('contratto')) {
+    if (urlParams.has('contratto') && filtroContratto) {
         filtroContratto.value = urlParams.get('contratto');
     }
 
@@ -28,22 +28,26 @@ document.addEventListener('DOMContentLoaded', function() {
     caricaERicorda();
 
     /* ----- GESTIONE EVENTI SIDEBAR ----- */
-    btnCerca.addEventListener('click', applicaFiltri);
+    if (btnCerca) btnCerca.addEventListener('click', applicaFiltri);
 
     [filtroCodice, filtroContratto, filtroTipoSim, filtroDal, filtroAl].forEach(input => {
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') applicaFiltri();
-        });
+        if (input) {
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') applicaFiltri();
+            });
+        }
     });
 
-    btnAzzera.addEventListener('click', function() {
-        filtroCodice.value = '';
-        filtroContratto.value = '';
-        filtroTipoSim.value = '';
-        filtroDal.value = '';
-        filtroAl.value = '';
-        applicaFiltri();
-    });
+    if (btnAzzera) {
+        btnAzzera.addEventListener('click', function() {
+            if (filtroCodice) filtroCodice.value = '';
+            if (filtroContratto) filtroContratto.value = '';
+            if (filtroTipoSim) filtroTipoSim.value = '';
+            if (filtroDal) filtroDal.value = '';
+            if (filtroAl) filtroAl.value = '';
+            applicaFiltri();
+        });
+    }
 
     /* ----- UTILITY ----- */
     function fmtData(iso) {
@@ -54,10 +58,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     /* ----- CARICAMENTO DATI ----- */
     function caricaERicorda() {
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:#888;">Caricamento in corso...</td></tr>`;
+
         fetch(`${URL_API_SIM_DISATTIVATE}?action=list`)
             .then(res => res.json())
             .then(r => {
-                if (!r.success) return;
+                if (!r.success) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:red;">Errore: ${r.message}</td></tr>`;
+                    return;
+                }
                 _tutteLeSIM = r.data;
                 applicaFiltri();
             })
@@ -66,22 +76,23 @@ document.addEventListener('DOMContentLoaded', function() {
             });
     }
 
-    /* ----- FILTRI E RENDERING IDENTICO ALL'ORIGINALE ----- */
+    /* ----- FILTRI E RENDERING ----- */
     function applicaFiltri() {
-        const codice    = filtroCodice.value.trim().toLowerCase();
-        const contratto = filtroContratto.value.trim().toLowerCase();
-        const tipoSim   = filtroTipoSim.value;
-        const dal       = filtroDal.value;
-        const al        = filtroAl.value;
+        if (!tbody) return;
+        const codice    = filtroCodice ? filtroCodice.value.trim().toLowerCase() : '';
+        const contratto = filtroContratto ? filtroContratto.value.trim().toLowerCase() : '';
+        const tipoSim   = filtroTipoSim ? filtroTipoSim.value : '';
+        const dal       = filtroDal ? filtroDal.value : '';
+        const al        = filtroAl ? filtroAl.value : '';
 
-        let righe = _tutteLeSIM;
-        if (codice)    righe = righe.filter(r => (r.codice || '').toLowerCase().includes(codice));
-        if (contratto) righe = righe.filter(r => (r.eraAssociataA || '').toLowerCase().includes(contratto));
+        let righe = [..._tutteLeSIM];
+        if (codice)    righe = righe.filter(r => (r.codice || '').toString().toLowerCase().includes(codice));
+        if (contratto) righe = righe.filter(r => (r.eraAssociataA || '').toString().toLowerCase().includes(contratto));
         if (tipoSim)   righe = righe.filter(r => r.tipoSIM === tipoSim);
         if (dal)       righe = righe.filter(r => r.dataDisattivazione >= dal);
         if (al)        righe = righe.filter(r => r.dataDisattivazione <= al);
 
-        document.getElementById('contatore-risultati').textContent = righe.length;
+        if (contatoreRisultati) contatoreRisultati.textContent = righe.length;
 
         tbody.innerHTML = '';
 
@@ -90,13 +101,18 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Struttura HTML delle righe ripristinata al 100% come nel tuo script iniziale
         righe.forEach(r => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td class="text-left"><code>${r.codice}</code></td>
-                <td class="text-left"><strong>${r.eraAssociataA ?? '—'}</strong></td>
-                <td class="text-left"><span class="badge">${r.tipoSIM}</span></td>
+                <td class="text-left">${r.codice}</td>
+                <td class="text-left"><strong>
+                    <a href="/contratti/?numero=${encodeURIComponent(r.eraAssociataA || '')}"
+                       class="link-contratto"
+                       title="Vai al contratto">
+                       ${r.eraAssociataA || '—'}
+                    </a>
+                </strong></td>
+                <td class="text-left"><span class="badge-tipo">${r.tipoSIM || '—'}</span></td>
                 <td class="text-left">${fmtData(r.dataAttivazione)}</td>
                 <td class="text-left">${fmtData(r.dataDisattivazione)}</td>
                 <td class="text-center">
@@ -106,7 +122,7 @@ document.addEventListener('DOMContentLoaded', function() {
             tbody.appendChild(tr);
         });
 
-        // Aggancio eventi ai bottoni con la classe corretta
+        // Aggancio eventi ai bottoni
         document.querySelectorAll('.btn-dettaglio').forEach(btn => {
             btn.addEventListener('click', function() {
                 apriDettaglio(this.getAttribute('data-codice'));
@@ -114,23 +130,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    /* ----- APERTURA MODAL DETTAGLIO ----- */
+    /* ----- APERTURA MODAL DETTAGLIO (LETTURA IN MEMORIA LOCALE) ----- */
     function apriDettaglio(codice) {
-        fetch(`${URL_API_SIM_DISATTIVATE}?action=get&codice=${encodeURIComponent(codice)}`)
-            .then(res => res.json())
-            .then(r => {
-                if (!r.success) { alert('Impossibile caricare il dettaglio: ' + r.message); return; }
-                const d = r.data;
-                document.getElementById('d-codice').textContent = d.codice;
-                document.getElementById('d-contratto').textContent = d.eraAssociataA ?? '—';
-                document.getElementById('d-tipo-sim').textContent = d.tipoSIM;
-                document.getElementById('d-data-att').textContent = fmtData(d.dataAttivazione);
-                document.getElementById('d-data-disatt').textContent = fmtData(d.dataDisattivazione);
-                
-                // Apertura tramite istanza nativa Bootstrap 5 (come da HTML)
-                const myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
-                myModal.show();
-            })
-            .catch(() => alert('Errore di rete nel caricamento del dettaglio.'));
+        const d = _tutteLeSIM.find(s => String(s.codice) === String(codice));
+
+        if (!d) {
+            alert('Dati SIM non trovati.');
+            return;
+        }
+
+        const setValore = (id, valore) => {
+            const el = document.getElementById(id);
+            if (el) el.value = valore;
+        };
+
+        setValore('d-codice', d.codice || '—');
+        setValore('d-contratto', d.eraAssociataA || '—');
+        setValore('d-tipo-sim', (d.tipoSIM || '—'));
+        setValore('d-data-att', fmtData(d.dataAttivazione));
+        setValore('d-data-disatt', fmtData(d.dataDisattivazione));
+
+        if (modalEl) {
+            const myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            myModal.show();
+        }
     }
 });

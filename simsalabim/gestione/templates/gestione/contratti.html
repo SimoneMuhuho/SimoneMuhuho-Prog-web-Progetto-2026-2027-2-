@@ -9,7 +9,7 @@
     <!-- COLONNA SINISTRA: SIDEBAR RICERCA -->
     <aside class="sidebar-filtro">
         <div class="sidebar-header-box">
-            <h3><i class="fa-solid fa-sliders"></i> RICERCA</h3>
+            <h3>RICERCA</h3>
         </div>
 
         <div class="filtro-group">
@@ -38,9 +38,7 @@
         </div>
 
         <div class="filtro-actions">
-            <button id="btn-cerca" class="btn btn-primary btn-block">
-                <i class="fa-solid fa-magnifying-glass"></i> Cerca
-            </button>
+            <button id="btn-cerca" class="btn btn-primary btn-block">Cerca</button>
             <button id="btn-azzera" class="btn btn-block btn-outline">Azzera</button>
         </div>
 
@@ -88,6 +86,68 @@
     </section>
 </main>
 
+<!-- MODAL DETTAGLIO CONTRATTO -->
+<div class="modal fade" id="modalDettaglioContratto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            
+            <div class="modal-header">
+                <h5 class="modal-title">Dettaglio Contratto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Numero Contratto -->
+                <div class="filtro-group">
+                    <label>N° Contratto</label>
+                    <input type="text" id="d-numero" readonly>
+                </div>
+
+                <!-- Data e Tipo -->
+                <div class="filtro-group-inline">
+                    <div class="filtro-group-half">
+                        <label>Data Attivazione</label>
+                        <input type="text" id="d-data-attivazione" readonly>
+                    </div>
+                    <div class="filtro-group-half">
+                        <label>Tipo Contratto</label>
+                        <input type="text" id="d-tipo" readonly>
+                    </div>
+                </div>
+
+                <!-- Minuti e Credito -->
+                <div class="filtro-group-inline">
+                    <div class="filtro-group-half">
+                        <label>Minuti Residui</label>
+                        <input type="text" id="d-minuti" readonly>
+                    </div>
+                    <div class="filtro-group-half">
+                        <label>Credito Residuo</label>
+                        <input type="text" id="d-credito" readonly>
+                    </div>
+                </div>
+
+                <!-- Telefonate e SIM Attiva -->
+                <div class="filtro-group-inline">
+                    <div class="filtro-group-half">
+                        <label>N° Telefonate</label>
+                        <input type="text" id="d-num-telefonate" readonly>
+                    </div>
+                    <div class="filtro-group-half">
+                        <label>SIM Attiva</label>
+                        <input type="text" id="d-sim-attiva" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
 <!-- MODAL PER L'ATTIVAZIONE DELLA SIM -->
 <div class="modal fade" id="modalAttivaSIM" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -102,23 +162,26 @@
                     <p>Stai attivando una SIM per il contratto numero: <strong id="modal-numero-display">-</strong></p>
                     <input type="hidden" id="modal-numero-contratto" name="numeroContratto">
 
-                    <div class="mb-3">
-                        <label for="modal-tipo-sim" class="form-label">Tipo SIM Richiesto</label>
-                        <select class="form-select" id="modal-tipo-sim" name="tipoSIM" required>
+                    <!-- Tipo SIM Richiesto -->
+                    <div class="filtro-group">
+                        <label for="modal-tipo-sim">Tipo SIM Richiesto</label>
+                        <select id="modal-tipo-sim" name="tipoSIM" required>
                             <option value="nano">Nano</option>
                             <option value="micro">Micro</option>
                             <option value="standard">Standard</option>
                             <option value="eSIM">eSIM</option>
                         </select>
                     </div>
-                    <div class="mb-3">
-                        <label for="modal-codice-sim" class="form-label">Codice SIM Specifico (Opzionale)</label>
-                        <input type="text" class="form-control" id="modal-codice-sim" name="codiceSIM" placeholder="Lascia vuoto per prima disponibile">
+
+                    <!-- Codice SIM Specifico -->
+                    <div class="filtro-group">
+                        <label for="modal-codice-sim">Codice SIM Specifico (Opzionale)</label>
+                        <input type="text" id="modal-codice-sim" name="codiceSIM" placeholder="Lascia vuoto per prima disponibile">
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
-                    <button type="submit" class="btn btn-success">Conferma Attivazione</button>
+                    <button type="submit" class="btn btn-primary">Conferma Attivazione</button>
                 </div>
             </form>
         </div>

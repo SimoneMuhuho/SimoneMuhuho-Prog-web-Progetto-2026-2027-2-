@@ -99,13 +99,35 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <dl class="detail-grid">
-                    <dt>Codice SIM</dt>         <dd id="d-codice">—</dd>
-                    <dt>N° Contratto</dt>        <dd id="d-contratto">—</dd>
-                    <dt>Tipo SIM</dt>            <dd id="d-tipo-sim">—</dd>
-                    <dt>Data Attivazione</dt>    <dd id="d-data-att">—</dd>
-                    <dt>Data Disattivazione</dt> <dd id="d-data-disatt">—</dd>
-                </dl>
+                <!-- Codice SIM -->
+                <div class="filtro-group">
+                    <label>Codice SIM</label>
+                    <input type="text" id="d-codice" readonly>
+                </div>
+
+                <!-- N° Contratto e Tipo SIM -->
+                <div class="filtro-group-inline">
+                    <div class="filtro-group-half">
+                        <label>N° Contratto</label>
+                        <input type="text" id="d-contratto" readonly>
+                    </div>
+                    <div class="filtro-group-half">
+                        <label>Tipo SIM</label>
+                        <input type="text" id="d-tipo-sim" readonly>
+                    </div>
+                </div>
+
+                <!-- Date Attivazione e Disattivazione -->
+                <div class="filtro-group-inline">
+                    <div class="filtro-group-half">
+                        <label>Data Attivazione</label>
+                        <input type="text" id="d-data-att" readonly>
+                    </div>
+                    <div class="filtro-group-half">
+                        <label>Data Disattivazione</label>
+                        <input type="text" id="d-data-disatt" readonly>
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
@@ -113,6 +135,7 @@
         </div>
     </div>
 </div>
+
 {% endblock %}
 
 {% block extra_js %}

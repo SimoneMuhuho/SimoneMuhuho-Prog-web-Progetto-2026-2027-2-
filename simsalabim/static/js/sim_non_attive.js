@@ -2,7 +2,10 @@ $(document).ready(function () {
     const API_URL = '/api/sim-non-attive/';
     let tutteLeSim = [];
 
-    // 1. Carica l'elenco completo delle SIM all'avvio
+    // Riferimento all'elemento DOM per Bootstrap 5
+    const modalEl = document.getElementById('modalDettaglioSIM');
+
+    // Carica elenco completo delle SIM all'avvio
     function caricaSim() {
         $('#tbl-body').html('<tr><td colspan="3" class="loading">Caricamento…</td></tr>');
         $.ajax({
@@ -24,7 +27,7 @@ $(document).ready(function () {
         });
     }
 
-    // 2. Disegna le righe della tabella dinamica
+    // Disegna righe della tabella dinamica
     function renderTabella(simList) {
         const tbody = $('#tbl-body');
         tbody.empty();
@@ -38,10 +41,10 @@ $(document).ready(function () {
         simList.forEach(function (sim) {
             const row = `
                 <tr>
-                    <td>${sim.codice}</td>
-                    <td><span class="badge-tipo">${sim.tipoSIM}</span></td>
-                    <td>
-                        <button class="btn btn-outline btn-sm btn-dettaglio" data-codice="${sim.codice}">
+                    <td class="text-left">${sim.codice}</td>
+                    <td class="text-left"><span class="badge-tipo">${(sim.tipoSIM || '—')}</span></td>
+                    <td class="text-center">
+                        <button class="btn-dettaglio" data-codice="${sim.codice}" title="Visualizza dettaglio">
                             Apri
                         </button>
                     </td>
@@ -53,13 +56,13 @@ $(document).ready(function () {
         $('#contatore-risultati').text(simList.length);
     }
 
-    // 3. Gestione dei Filtri di Ricerca
+    // Gestione Filtri di Ricerca
     $('#btn-cerca').on('click', function () {
         const codiceFiltro = $('#search-codice').val().trim().toLowerCase();
         const tipoFiltro = $('#search-tipo-sim').val();
 
         const filtrate = tutteLeSim.filter(function (sim) {
-            const matchCodice = sim.codice.toLowerCase().includes(codiceFiltro);
+            const matchCodice = (sim.codice || '').toString().toLowerCase().includes(codiceFiltro);
             const matchTipo = tipoFiltro === "" || sim.tipoSIM === tipoFiltro;
             return matchCodice && matchTipo;
         });
@@ -67,52 +70,36 @@ $(document).ready(function () {
         renderTabella(filtrate);
     });
 
-    // Reset dei Filtri
+    // Reset Filtri
     $('#btn-reset').on('click', function () {
         $('#search-codice').val('');
         $('#search-tipo-sim').val('');
         renderTabella(tutteLeSim);
     });
 
-    // 4. Apertura Modale Dettagli (Lettura dati JSON)
-    $('#tbl-body').on('click', '.btn-dettaglio', function () {
-        // .attr('data-codice') evita che i numeri lunghi vengano arrotondati da JavaScript
-        const codice = $(this).attr('data-codice'); 
-        
-        $.ajax({
-            url: API_URL,
-            type: 'GET',
-            data: { action: 'get', codice: codice },
-            dataType: 'json',
-            success: function (response) {
-                if (response.success) {
-                    // Popoliamo i campi HTML con i dati estratti dal JSON di Django
-                    $('#d-codice').text(response.data.codice);
-                    $('#d-tipo-sim').text(response.data.tipoSIM);
-                    
-                    // Mostriamo la modale impostando lo stile corretto
-                    $('#modal-overlay').css('display', 'flex').show();
-                } else {
-                    alert("Impossibile recuperare i dettagli: " + response.message);
-                }
-            },
-            error: function () {
-                alert("Errore di rete durante il recupero dei dettagli.");
-            }
-        });
+    // Evento invio tramite tasto Enter nei filtri
+    $('#search-codice, #search-tipo-sim').on('keydown', function (e) {
+        if (e.key === 'Enter') $('#btn-cerca').click();
     });
 
-    // 5. Chiusura della Modale
-    function chiudiModale() {
-        $('#modal-overlay').hide();
-        $('#d-codice').text('—');
-        $('#d-tipo-sim').text('—');
-    }
+    // Apertura Modale Dettagli (Lettura immediata da memoria locale)
+    $('#tbl-body').on('click', '.btn-dettaglio', function () {
+        const codice = $(this).attr('data-codice');
+        const d = tutteLeSim.find(s => String(s.codice) === String(codice));
 
-    $('#modal-close-btn, #btn-chiudi, #modal-overlay').on('click', function (e) {
-        // Chiude la modale solo se clicchi sui pulsanti o fuori dalla finestrella bianca
-        if (e.target === this || this.id === 'modal-close-btn' || this.id === 'btn-chiudi') {
-            chiudiModale();
+        if (!d) {
+            alert("Dati SIM non trovati.");
+            return;
+        }
+
+        // Popola campi input readonly
+        $('#d-codice').val(d.codice || '—');
+        $('#d-tipo-sim').val((d.tipoSIM || '—'));
+
+        // Apertura tramite API nativa Bootstrap 5
+        if (modalEl) {
+            const myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            myModal.show();
         }
     });
 

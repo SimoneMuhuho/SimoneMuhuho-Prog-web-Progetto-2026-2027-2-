@@ -120,7 +120,7 @@ $(function () {
 
         const html = righe.map(r => `
             <tr>
-                <td class="text-left"><code>${r.codice}</code></td>
+                <td class="text-left">${r.codice}</td>
                 <td class="text-left"><strong>
                     <a href="/contratti/?numero=${encodeURIComponent(r.numero)}"
                        class="link-contratto"
@@ -128,7 +128,7 @@ $(function () {
                        ${r.numero}
                     </a>
                 </strong></td>
-                <td class="text-left">${badgeSIM(r.tipoSIM)}</td>
+                <td class="text-left"><span class="badge-tipo">${r.tipoSIM}</span></td>
                 <td class="text-left">${fmtData(r.dataAttivazione)}</td>
                 <td class="text-center" style="white-space:nowrap;">
                     <button class="btn-dettaglio"
@@ -163,7 +163,6 @@ $(function () {
     });
 
     /* MODAL DETTAGLIO SIM (BOOTSTRAP 5) */
-
     function apriDettaglio(codice) {
         $.ajax({
             url: API,
@@ -177,10 +176,12 @@ $(function () {
                 }
                 const d = r.data;
                 $('#modal-title').text('Dettaglio SIM: ' + d.codice);
-                $('#d-codice').text(d.codice);
-                $('#d-numero').text(d.numero);
-                $('#d-tipo-sim').html(badgeSIM(d.tipoSIM));
-                $('#d-data').text(fmtData(d.dataAttivazione));
+                
+                // Valori nei campi input
+                $('#d-codice').val(d.codice || '—');
+                $('#d-numero').val(d.numero || '—');
+                $('#d-tipo-sim').val(d.tipoSIM || '—');
+                $('#d-data').val(fmtData(d.dataAttivazione));
 
                 // Apertura tramite API nativa Bootstrap 5
                 const myModal = bootstrap.Modal.getOrCreateInstance(modalDettaglioEl);
@@ -192,18 +193,15 @@ $(function () {
         });
     }
 
-    $('#tbl-body').on('click', '.btn-dettaglio', function () {
-        apriDettaglio($(this).data('codice'));
-    });
-
     /* MODAL DISATTIVAZIONE SIM (BOOTSTRAP 5) */
-
     function apriDisattivazione(codice, tipoSIM, numero, dataAttivazione) {
-        $('#dis-codice-display').text(codice);
-        $('#dis-tipo-display').html(badgeSIM(tipoSIM));
-        $('#dis-numero-display').text(numero);
-        $('#dis-att-display').text(fmtData(dataAttivazione));
+        // Valori visibili nei campi input in sola lettura
+        $('#dis-codice-display').val(codice || '—');
+        $('#dis-tipo-display').val(tipoSIM || '—');
+        $('#dis-numero-display').val(numero || '—');
+        $('#dis-att-display').val(fmtData(dataAttivazione));
 
+        // Campi hidden e configurazione della data
         $('#dis-codice').val(codice);
         $('#dis-data-attivazione').val(dataAttivazione);
         const oggi = new Date().toISOString().split('T')[0];
@@ -221,6 +219,13 @@ $(function () {
             modalDisattiva.hide();
         }
     }
+
+    $('#tbl-body').on('click', '.btn-dettaglio', function () {
+        const codice = $(this).data('codice');
+        if (codice) {
+            apriDettaglio(codice);
+        }
+    });
 
     $('#tbl-body').on('click', '.btn-disattiva', function () {
         apriDisattivazione(

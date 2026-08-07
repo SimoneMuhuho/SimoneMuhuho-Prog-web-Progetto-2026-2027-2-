@@ -77,7 +77,7 @@
         </div>
     </section>
 
-    <!-- MODAL DETTAGLIO SIM ATTIVA (STILE BOOTSTRAP 5) -->
+    <!-- MODAL DETTAGLIO SIM ATTIVA -->
     <div class="modal fade" id="modalDettaglioSIM" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -86,12 +86,29 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <dl class="detail-grid">
-                        <dt>Codice SIM</dt>       <dd id="d-codice">—</dd>
-                        <dt>N° Contratto</dt>      <dd id="d-numero">—</dd>
-                        <dt>Tipo SIM</dt>          <dd id="d-tipo-sim">—</dd>
-                        <dt>Data Attivazione</dt>  <dd id="d-data">—</dd>
-                    </dl>
+                    <!-- Codice SIM -->
+                    <div class="filtro-group">
+                        <label>Codice SIM</label>
+                        <input type="text" id="d-codice" readonly>
+                    </div>
+
+                    <!-- N° Contratto e Tipo SIM -->
+                    <div class="filtro-group-inline">
+                        <div class="filtro-group-half">
+                            <label>N° Contratto</label>
+                            <input type="text" id="d-numero" readonly>
+                        </div>
+                        <div class="filtro-group-half">
+                            <label>Tipo SIM</label>
+                            <input type="text" id="d-tipo-sim" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Data Attivazione -->
+                    <div class="filtro-group">
+                        <label>Data Attivazione</label>
+                        <input type="text" id="d-data" readonly>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
@@ -100,7 +117,7 @@
         </div>
     </div>
 
-    <!-- MODAL DISATTIVAZIONE SIM (STILE BOOTSTRAP 5) -->
+    <!-- MODAL DISATTIVAZIONE SIM -->
     <div class="modal fade" id="modalDisattivaSIM" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -112,25 +129,36 @@
                     <div class="modal-body">
                         <div id="dis-errors" class="msg-box msg-error" style="display:none;"></div>
 
-                        <section class="detail-section">
-                            <h4>SIM da disattivare</h4>
-                            <dl class="detail-grid">
-                                <dt>Codice SIM</dt>      <dd id="dis-codice-display">—</dd>
-                                <dt>Tipo SIM</dt>         <dd id="dis-tipo-display">—</dd>
-                                <dt>N° Contratto</dt>     <dd id="dis-numero-display">—</dd>
-                                <dt>Attiva dal</dt>       <dd id="dis-att-display">—</dd>
-                            </dl>
-                        </section>
+                        <!-- Informazioni SIM da disattivare -->
+                        <div class="filtro-group">
+                            <label>Codice SIM</label>
+                            <input type="text" id="dis-codice-display" readonly>
+                        </div>
 
-                        <section class="detail-section" style="margin-bottom:0;">
-                            <h4>Data di disattivazione</h4>
-                            <input type="hidden" id="dis-codice">
-                            <input type="hidden" id="dis-data-attivazione">
-                            <div class="filtro-group" style="padding:0; margin-bottom:0;">
-                                <label for="dis-data">Data di Disattivazione *</label>
-                                <input type="date" id="dis-data" required>
+                        <div class="filtro-group-inline">
+                            <div class="filtro-group-half">
+                                <label>Tipo SIM</label>
+                                <input type="text" id="dis-tipo-display" readonly>
                             </div>
-                        </section>
+                            <div class="filtro-group-half">
+                                <label>N° Contratto</label>
+                                <input type="text" id="dis-numero-display" readonly>
+                            </div>
+                        </div>
+
+                        <div class="filtro-group">
+                            <label>Attiva dal</label>
+                            <input type="text" id="dis-att-display" readonly>
+                        </div>
+
+                        <!-- Input Data di disattivazione -->
+                        <input type="hidden" id="dis-codice">
+                        <input type="hidden" id="dis-data-attivazione">
+                        
+                        <div class="filtro-group">
+                            <label for="dis-data">Data di Disattivazione *</label>
+                            <input type="date" id="dis-data" required>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
@@ -140,7 +168,7 @@
             </div>
         </div>
     </div>
-
+    
 </main>
 {% endblock %}
 

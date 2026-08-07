@@ -1232,6 +1232,7 @@ tr:nth-child(even) {
     scrollbar-color: rgba(103, 123, 138, 0.2) transparent;
 }
 
+
 .badge {
     display: inline-block;
     padding: 6px 12px 7px;
@@ -1251,3 +1252,5 @@ tr:nth-child(even) {
     background-color: var(--consumo-light);
     color: var(--consumo);
 }
+
+

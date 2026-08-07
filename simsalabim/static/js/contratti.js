@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
         renderTabella(contrattiFiltrati);
     }
 
-    /* ----- RENDERING TABELLA ----- */
+    /* ----- RENDERING TABELLA CON BOTTONE DETTAGLI ----- */
     function renderTabella(contratti) {
         tbody.innerHTML = '';
 
@@ -98,8 +98,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         contratti.forEach(c => {
-            const minutiDisplay = c.tipo === 'consumo' ? c.minutiResidui : '—';
-            const creditoDisplay = c.tipo === 'ricarica' ? `${parseFloat(c.creditoResiduo).toFixed(2)} €` : '—';
+            const tipoValore = (c.tipo || '').toString().toLowerCase();
+            const minutiDisplay = tipoValore === 'consumo' ? (c.minutiResidui ?? '—') : '—';
+            const creditoDisplay = tipoValore === 'ricarica' ? `${parseFloat(c.creditoResiduo || 0).toFixed(2)} €` : '—';
 
             let dataFormatted = c.dataAttivazione || '—';
             if (c.dataAttivazione && c.dataAttivazione.includes('-')) {
@@ -109,7 +110,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             let simBadge;
             if (c.simAttiva) {
-                // MODIFICA FONDAMENTALE: Genera il link <a> che passa ?codice=<CODICE_SIM>
                 simBadge = `<a href="${URL_SIM_ATTIVA}?codice=${encodeURIComponent(c.simAttiva)}" class="link-sim-attiva">${c.simAttiva}</a>`;
             } else if (parseInt(c.numDisattive) > 0) {
                 simBadge = `<a href="${URL_SIM_DISATTIVATE}?contratto=${encodeURIComponent(c.numero)}" class="link-sim-disattivata">Sim Disattivate</a>`;
@@ -125,13 +125,15 @@ document.addEventListener('DOMContentLoaded', function() {
             tr.innerHTML = `
                 <td class="text-left"><strong>${c.numero}</strong></td>
                 <td class="text-left">${dataFormatted}</td>
-                <td class="text-left"><span class="badge badge-${c.tipo}">${c.tipo}</span></td>
+                <td class="text-left"><span class="badge badge-${tipoValore}">${c.tipo || '—'}</span></td>
                 <td class="text-right">${minutiDisplay}</td>
                 <td class="text-right">${creditoDisplay}</td>
-                <td class="text-right">${c.numTelefonate}</td>
+                <td class="text-right">${c.numTelefonate ?? 0}</td>
                 <td class="text-center">${simBadge}</td>
                 <td class="text-center">${btnAttiva}</td>
-                <td class="text-center">—</td>
+                <td class="text-center">
+                    <button class="btn-dettaglio btn-dettaglio-trigger" data-numero="${c.numero}">Apri</button>
+                </td>
             `;
             tbody.appendChild(tr);
         });
@@ -140,22 +142,65 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function agganciaEventiDinamici() {
+        // Evento per la Modal Attivazione SIM
         document.querySelectorAll('.btn-attiva-trigger').forEach(btn => {
             btn.addEventListener('click', function() {
                 const num = this.getAttribute('data-numero');
-                const modalNumInput = document.getElementById('modal-numero-contratto');
-                const modalNumDisplay = document.getElementById('modal-numero-display');
+                document.getElementById('modal-numero-contratto').value = num;
+                document.getElementById('modal-numero-display').textContent = num;
                 
-                if (modalNumInput) modalNumInput.value = num;
-                if (modalNumDisplay) modalNumDisplay.textContent = num;
+                // Reset campi input per nuove attivazioni
+                document.getElementById('modal-tipo-sim').value = 'nano';
+                document.getElementById('modal-codice-sim').value = '';
                 
-                const modalEl = document.getElementById('modalAttivaSIM');
-                if (modalEl && typeof bootstrap !== 'undefined') {
-                    const myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
-                    myModal.show();
-                }
+                const myModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAttivaSIM'));
+                myModal.show();
             });
         });
+
+        // Evento per la Modal Dettaglio Contratto
+        document.querySelectorAll('.btn-dettaglio-trigger').forEach(btn => {
+            btn.addEventListener('click', function() {
+                apriDettaglioContratto(this.getAttribute('data-numero'));
+            });
+        });
+    }
+
+    /* ----- FUNZIONE PER CARICARE I DETTAGLI ----- */
+    function apriDettaglioContratto(numero) {
+        const d = _tuttiIContratti.find(c => c.numero.toString() === numero.toString());
+
+        if (!d) {
+            alert("Dati contratto non trovati.");
+            return;
+        }
+
+        const setValore = (id, valore) => {
+            const el = document.getElementById(id);
+            if (el) el.value = valore;
+        };
+
+        const tipoValore = (d.tipo || '').toString().toLowerCase();
+
+        setValore('d-numero', d.numero || '—');
+        setValore('d-data-attivazione', d.dataAttivazione ? fmtData(d.dataAttivazione) : '—');
+        setValore('d-tipo', (d.tipo || '—').toUpperCase());
+        setValore('d-minuti', tipoValore === 'consumo' ? (d.minutiResidui ?? '—') : '—');
+        setValore('d-credito', tipoValore === 'ricarica' ? `${parseFloat(d.creditoResiduo || 0).toFixed(2)} €` : '—');
+        setValore('d-num-telefonate', d.numTelefonate ?? 0);
+        setValore('d-sim-attiva', d.simAttiva || 'Nessuna');
+
+        const modalEl = document.getElementById('modalDettaglioContratto');
+        if (modalEl) {
+            const myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            myModal.show();
+        }
+    }
+
+    function fmtData(iso) {
+        if (!iso) return '—';
+        const p = iso.split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
     }
 
     /* ----- SUBMIT ATTIVAZIONE SIM ----- */
