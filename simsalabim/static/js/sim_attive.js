@@ -77,7 +77,7 @@ $(function () {
     let _tutteLeSIM = [];
 
     function caricaERicorda() {
-        $('#tbl-body').html('<tr><td colspan="5" class="loading">Caricamento…</td></tr>');
+        $('#tbl-body').html('<tr><td colspan="5" class="loading">Caricamento SIM attive in corso...</td></tr>');
 
         $.ajax({
             url: API,

@@ -107,7 +107,7 @@
                                 {% if ultime_chiamate %}
                                     {% for chiamata in ultime_chiamate %}
                                         <tr>
-                                            <td><strong>{{ chiamata.effettuataDa }}</strong></td>
+                                            <td><strong>{{ chiamata.effettuata_da.numero }}</strong></td>
                                             <td>{{ chiamata.durata }} s</td>
                                             <td>
                                                 {% if chiamata.costo %}

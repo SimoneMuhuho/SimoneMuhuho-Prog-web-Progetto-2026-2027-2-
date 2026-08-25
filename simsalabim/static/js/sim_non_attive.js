@@ -7,7 +7,7 @@ $(document).ready(function () {
 
     // Carica elenco completo delle SIM all'avvio
     function caricaSim() {
-        $('#tbl-body').html('<tr><td colspan="3" class="loading">Caricamento…</td></tr>');
+        $('#tbl-body').html('<tr><td colspan="3" class="loading">Caricamento SIM Non attive in corso...</td></tr>');
         $.ajax({
             url: API_URL,
             type: 'GET',

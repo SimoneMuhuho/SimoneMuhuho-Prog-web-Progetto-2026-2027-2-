@@ -80,7 +80,7 @@ $(function () {
     let _tutteLeTelefonate = [];
 
     function caricaERicorda() {
-        $('#tbl-body').html('<tr><td colspan="7" class="loading">Caricamento…</td></tr>');
+        $('#tbl-body').html('<tr><td colspan="7" class="loading">Caricamento telefonate in corso...</td></tr>');
         $.ajax({
             url: API,
             method: 'GET',

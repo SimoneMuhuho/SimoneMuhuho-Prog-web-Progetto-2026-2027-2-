@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
     /* ----- CARICAMENTO DATI ----- */
     function caricaERicorda() {
         if (!tbody) return;
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:#888;">Caricamento in corso...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="loading">Caricamento SIM disattivate in corso...</td></tr>`;
 
         fetch(`${URL_API_SIM_DISATTIVATE}?action=list`)
             .then(res => res.json())

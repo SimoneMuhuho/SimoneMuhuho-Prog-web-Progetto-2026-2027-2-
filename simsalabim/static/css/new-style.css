@@ -54,12 +54,12 @@ button, .btn, input, select {
 
 .header {
     font-family: "Outfit", ui-sans-serif, system-ui, sans-serif !important;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.01em !important;
     font-weight: 900 !important;
     background-color: var(--white) !important;
     color: var(--red) !important;
-    padding: 15px 30px;
-    text-align: left;
+    padding: 15px 30px !important;
+    text-align: left !important;
     border-bottom: 5px solid var(--red) !important;
 }
 
@@ -74,6 +74,8 @@ button, .btn, input, select {
 .header h1 {
     margin: 0;
     letter-spacing: 1px; /* Aggiunge un po' di spazio tra le lettere */
+    font-size: 32px;
+    font-weight: 700 !important;
     text-transform: uppercase;
 }
 
@@ -1253,4 +1255,8 @@ tr:nth-child(even) {
     color: var(--consumo);
 }
 
-
+.loading {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+}

@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
     /* ----- CARICAMENTO E FILTRI ----- */
     function caricaContratti() {
         if (!tbody) return;
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 30px; color: #888;">Caricamento contratti in corso...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="loading">Caricamento contratti in corso...</td></tr>`;
         
         fetch(`${URL_API_CONTRATTI}?action=list`)
             .then(response => response.json())
