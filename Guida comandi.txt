@@ -1,0 +1,13 @@
+py -m pip install Django
+py -m venv .venv
+(Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned)
+.\.venv\Scripts\Activate
+py -m pip install Django
+cd simsalabim
+py manage.py runserver
+
+Cliccare sul link
+
+Per spegnere il server CTRL+C
+
+deactivate
